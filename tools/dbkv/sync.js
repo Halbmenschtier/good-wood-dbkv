@@ -1,0 +1,269 @@
+#!/usr/bin/env node
+/* Ligadaten vom DBKV-Infosystem holen und (optional) in Firestore ablegen.
+ *
+ *   node tools/dbkv/sync.js                 aktuelle Saison, alle Ligen → tools/dbkv/out/*.json
+ *   node tools/dbkv/sync.js --upload        … und nach Firestore (Sammlung „dbkv“) hochladen
+ *   node tools/dbkv/sync.js --von 2012      zusätzlich alle früheren Saisons (für „BL-Spiele gesamt“)
+ *   node tools/dbkv/sync.js --upload --live "Eberswalde" [--minuten 300 --takt 60]
+ *        Spieltag-Modus: nur die Ligen dieser Mannschaft, nur der neueste Spieltag, in einer Schleife jede Minute
+ *
+ * Hochladen braucht einen Firebase-Dienstkonto-Schlüssel: Umgebungsvariable FIREBASE_SERVICE_ACCOUNT (JSON-Inhalt)
+ * oder GOOGLE_APPLICATION_CREDENTIALS (Pfad zur JSON-Datei). Ohne Pakete – läuft mit Node ≥ 18. */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const dbkv = require('./dbkv');
+
+const args = process.argv.slice(2);
+const flag = n => args.includes('--' + n);
+const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
+const OUT = path.resolve(opt('out', path.join(__dirname, 'out')));
+const PROJECT = opt('project', 'good-wood-9e207');
+const DATABASE = opt('database', 'default');
+const log = (...a) => console.log(...a);
+
+fs.mkdirSync(OUT, { recursive: true });
+dbkv.configure({ cacheDir: path.join(OUT, 'cache'), delay: Number(opt('pause', 400)) });
+
+const write = (name, obj) => fs.writeFileSync(path.join(OUT, name), JSON.stringify(obj));
+const read = name => { try { return JSON.parse(fs.readFileSync(path.join(OUT, name), 'utf8')); } catch { return null; } };
+
+/* ---------- Karriere: Summen pro Spieler über abgeschlossene Saisons ---------- */
+const seasonFiles = () => fs.readdirSync(OUT).filter(f => /^\d{4}-\d+\.json$/.test(f)).map(read).filter(Boolean);
+/** Alle Saisons bis upto aus den lokalen Dateien aufsummieren. */
+function career(upto) {
+  const players = {};
+  for (const s of seasonFiles()) if (s.jahr <= upto) addSeason(players, s);
+  return { upto, players };
+}
+/** Saisonwechsel: nur die neu abgeschlossenen Saisons (nach c.upto) zur vorhandenen Karriere dazurechnen. */
+function extendCareer(c, upto) {
+  const players = JSON.parse(JSON.stringify(c.players));
+  for (const s of seasonFiles()) if (s.jahr > c.upto && s.jahr <= upto) addSeason(players, s);
+  return { upto, players };
+}
+/** Spielklasse einer Liga: 2 = 2. Bundesliga, sonst 1 (1. BL Herren inkl. Meister-/Platzierungsrunden, BL Damen). */
+const tierOf = s => (/(^|\s)2\.\s*(BL|Bundesliga)/i.test(s.name || s.kurz || '') ? 2 : 1);   // name ist zuverlässiger (kurz ist 2020–2022 teils falsch)
+function addSeason(players, s) {
+    const tier = tierOf(s);
+    for (const g of s.games || []) {
+      if (!g.players) continue;
+      for (const [side, list] of [['h', g.players.home], ['a', g.players.away]]) {
+        const club = side === 'h' ? g.home : g.away;
+        const rec = k => players[k] || (players[k] = { g: 0, ng: 0, holz: 0, mwp: 0, hg: 0, hng: 0, hholz: 0, hmwp: 0, ag: 0, ang: 0, aholz: 0, amwp: 0, ein: 0, aus: 0, seasons: {} });
+        for (const p of list) {
+          // Ausgewechselt (out): Spiel zählt, das Holz gehört aber zwei Keglern → nicht in den Schnitt.
+          // Eingewechselt (sub): zählt ebenfalls als Spiel, ohne eigenes Holz.
+          const c = rec(p.name);
+          c.g++; c[side + 'g']++;
+          const t = c['t' + tier] || (c['t' + tier] = { g: 0, ng: 0, holz: 0 }); t.g++;
+          if (p.out) c.aus++;
+          else { c.ng++; c.holz += p.holz || 0; c.mwp += p.mwp || 0; c[side + 'ng']++; c[side + 'holz'] += p.holz || 0; c[side + 'mwp'] += p.mwp || 0; t.ng = (t.ng || 0) + 1; t.holz += p.holz || 0; }
+          if (p.sub) {
+            const s2 = rec(p.sub); s2.g++; s2[side + 'g']++; s2.ein++; s2.seasons[s.jahr] = club;
+            const t2 = s2['t' + tier] || (s2['t' + tier] = { g: 0, ng: 0, holz: 0 }); t2.g++;
+          }
+          c.seasons[s.jahr] = club;
+        }
+      }
+    }
+}
+
+/* ---------- Direkter Vergleich: alle Spiele einer Mannschaft seit 2011/12 ----------
+ * Je Mannschaft der laufenden Saison ein Dokument „h2h-<H|D>-<name>“ mit allen ihren Spielen (inkl. Einzelergebnissen),
+ * damit die App „Wie hat der Gegner bisher gegen uns gespielt?“ zeigen kann. */
+const normName = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ß ]/g, ' ').replace(/\s+/g, ' ').trim();
+const h2hId = (g, name) => `h2h-${g}-${normName(name).replace(/ß/g, 'ss').replace(/ /g, '-').slice(0, 60)}`;
+const genderOf = name => (/damen|frauen/i.test(name || '') ? 'D' : 'H');
+function buildH2H(index) {
+  const byTeam = new Map();
+  for (const s of seasonFiles()) {
+    const g = genderOf(s.name || s.kurz);
+    for (const x of s.games || []) {
+      if (!x.res && !x.players) continue;
+      const row = { j: s.jahr, d: x.date || '', st: x.spieltag || null, h: x.home, a: x.away, l: s.kurz || s.name || '',
+        r: x.res ? [x.res.holz, x.res.p, x.res.ewp] : null,
+        p: x.players ? [x.players.home.map(p => [p.name, p.holz || 0, p.mwp ?? null]), x.players.away.map(p => [p.name, p.holz || 0, p.mwp ?? null])] : null };
+      for (const t of [x.home, x.away]) { const k = h2hId(g, t); if (!byTeam.has(k)) byTeam.set(k, []); byTeam.get(k).push(row); }
+    }
+  }
+  const wanted = new Set();
+  for (const l of index.ligen) for (const t of l.teams || []) wanted.add(h2hId(genderOf(l.name || l.kurz), t.name || t));
+  const out = {};
+  for (const k of wanted) if (byTeam.has(k)) out[k] = byTeam.get(k).sort((a, b) => (a.d || '').localeCompare(b.d || ''));
+  return out;
+}
+
+/* ---------- Firestore (REST, Dienstkonto) ---------- */
+let token = null;
+function serviceAccount() {
+  if (process.env.FIREBASE_SERVICE_ACCOUNT) return JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+  if (process.env.GOOGLE_APPLICATION_CREDENTIALS) return JSON.parse(fs.readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS, 'utf8'));
+  throw new Error('Kein Dienstkonto: FIREBASE_SERVICE_ACCOUNT oder GOOGLE_APPLICATION_CREDENTIALS setzen.');
+}
+async function auth() {
+  if (token) return token;
+  const sa = serviceAccount();
+  const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const unsigned = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/datastore', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 })}`;
+  const sig = crypto.sign('RSA-SHA256', Buffer.from(unsigned), sa.private_key).toString('base64url');
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${unsigned}.${sig}` }),
+  });
+  if (!res.ok) throw new Error('Anmeldung bei Google fehlgeschlagen: ' + await res.text());
+  token = (await res.json()).access_token;
+  return token;
+}
+const docUrl = id => `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/${DATABASE}/documents/dbkv/${encodeURIComponent(id)}`;
+async function download(id) {
+  try {
+    const r = await fetch(docUrl(id), { headers: { Authorization: 'Bearer ' + await auth() } });
+    if (!r.ok) return null;
+    const j = (await r.json()).fields?.json?.stringValue;
+    return j ? JSON.parse(j) : null;
+  } catch (e) { console.error('  ! ' + e.message); return null; }
+}
+/** Dokument dbkv/{id} = { json, hash, updatedAt } – nur schreiben, wenn sich der Inhalt geändert hat. */
+async function upload(id, obj) {
+  const { updatedAt, ...stable } = obj;
+  const json = JSON.stringify(obj);
+  if (json.length > 1_000_000) throw new Error(`${id} ist zu groß für ein Firestore-Dokument (${json.length} Zeichen)`);
+  const hash = crypto.createHash('sha1').update(JSON.stringify(stable)).digest('hex');
+  const h = { Authorization: 'Bearer ' + await auth() };
+  const cur = await fetch(docUrl(id) + '?mask.fieldPaths=hash', { headers: h });
+  if (cur.ok && (await cur.json()).fields?.hash?.stringValue === hash) { log(`  = ${id} unverändert`); return; }
+  const res = await fetch(docUrl(id), {
+    method: 'PATCH', headers: { ...h, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: { json: { stringValue: json }, hash: { stringValue: hash }, updatedAt: { timestampValue: new Date().toISOString() } } }),
+  });
+  if (!res.ok) throw new Error(`Hochladen ${id} fehlgeschlagen: ${await res.text()}`);
+  log(`  ↑ ${id} hochgeladen (${Math.round(json.length / 1024)} KB)`);
+}
+
+/* ---------- Spieltag-Modus: nur die eigenen Ligen, nur der neueste Spieltag (wenige Anfragen je Durchlauf) ---------- */
+async function liveRound(team) {
+  const cur = await dbkv.overview();
+  const idx = read('index.json');
+  // „alle“: jede Liga, die heute spielt und deren heutige Spiele noch nicht komplett (mit Spielbericht) vorliegen.
+  // Sonst: nur die Ligen der genannten Mannschaft.
+  const all = !team || /^alle$/i.test(team), want = normName(team);
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  const ligen = cur.ligen.filter(info => {
+    const prev = read(`${cur.jahr}-${info.liga}.json`) || idx?.ligen?.find(l => String(l.liga) === String(info.liga));
+    if (!all) return (prev?.teams || []).some(t => normName(t.name || t).includes(want));
+    const todays = (prev?.games || []).filter(g => g.date === today);
+    return todays.length && todays.some(g => !g.players);
+  });
+  if (!ligen.length) { log(all ? 'Live: heute keine offenen Spiele' : `Live: keine Liga mit „${team}“ gefunden`); return; }
+  log(`Live: ${ligen.map(l => l.name).join(', ')}`);
+  for (const info of ligen) {
+    const file = `${cur.jahr}-${info.liga}.json`, prev = read(file);
+    try {
+      let data;
+      if (!prev) data = await dbkv.ligaSaison(cur.jahr, info, { log: () => {} });
+      else {
+        data = JSON.parse(JSON.stringify(prev));
+        const byNo = new Map(data.games.map(g => [g.no, g]));
+        const lastSt = Math.max(0, ...info.ergebnisSeiten);
+        for (const st of info.ergebnisSeiten.filter(s => s >= lastSt - 1)) {      // neuester (und vorheriger) Spieltag
+          const { results, table } = await dbkv.ergebnisse(cur.jahr, info.liga, st, false);
+          for (const r of results) { const g = byNo.get(r.no); if (g && (r.holz || (r.p && (r.p[0] || r.p[1])))) g.res = { ...(g.res || {}), holz: r.holz, ewp: r.ewp, p: r.p }; }
+          if (table.length && st >= (data.tableSpieltag || 0)) {
+            const longOf = new Map((data.teams || []).map(t => [t.short, t.name]));
+            data.table = table.map(r => ({ ...r, team: longOf.get(r.team) || r.team, short: r.team })); data.tableSpieltag = st;
+          }
+        }
+        const days = [...new Set(info.berichte.map(b => b.spieltag))].sort((a, b) => a - b).slice(-2);
+        for (const st of days) {
+          let reps = []; try { reps = await dbkv.spielberichte(cur.jahr, info.liga, st, false); } catch { continue; }
+          for (const r of reps) {
+            const g = byNo.get(r.no); if (!g || (!r.players[0].length && !r.players[1].length)) continue;
+            g.players = { home: r.players[0], away: r.players[1] };
+            g.res = g.res || {};
+            if (!g.res.holz && r.holz[0] !== null) g.res.holz = r.holz;
+            if (!g.res.ewp && r.ewp[0] !== null) g.res.ewp = r.ewp;
+            if (!g.res.p && r.p[0] !== null) g.res.p = r.p;
+          }
+        }
+        data.updatedAt = new Date().toISOString();
+      }
+      write(file, data);
+      if (flag('upload')) await upload(`${cur.jahr}-${info.liga}`, data);
+    } catch (e) { console.error(`  ! ${info.name}: ${e.message}`); }
+  }
+}
+
+/* ---------- Ablauf ---------- */
+if (opt('live')) {
+  (async () => {
+    const team = opt('live'), minutes = Number(opt('minuten', 0)), takt = Math.max(30, Number(opt('takt', 60)));
+    const end = Date.now() + minutes * 60000;
+    do {
+      const t0 = Date.now();
+      try { await liveRound(team); log(`${new Date().toLocaleTimeString('de-DE')} Live-Abgleich fertig`); } catch (e) { console.error(e.message); }
+      if (!minutes) break;
+      const wait = takt * 1000 - (Date.now() - t0);
+      if (wait > 0) await new Promise(r => setTimeout(r, wait));
+    } while (Date.now() < end);
+  })();
+} else
+
+(async () => {
+  const cur = await dbkv.overview();
+  const current = Number(opt('jahr', cur.jahr));
+  const von = Number(opt('von', current));
+  const seasons = cur.seasons.filter(j => j >= von && j <= current);
+  if (!seasons.includes(current)) seasons.push(current);
+  // Saisonwechsel: Ist die Karriere älter als die zuletzt abgeschlossene Saison, diese frisch holen (letzte
+  // Spielberichte, kein Zwischenspeicher) und danach zur Karriere dazurechnen.
+  const oldCareer = read('career.json') || (flag('upload') ? await download('career') : null);
+  const fresh = new Set();
+  if (oldCareer?.upto) for (let j = oldCareer.upto + 1; j < current; j++) if (cur.seasons.includes(j)) { fresh.add(j); if (!seasons.includes(j)) seasons.push(j); }
+  seasons.sort((a, b) => a - b);
+  log(`DBKV-Abgleich: Saison${seasons.length > 1 ? 's' : ''} ${seasons.join(', ')}`);
+
+  const index = { current, season: `${current - 1}/${current}`, ligen: [], updatedAt: new Date().toISOString() };
+  const changed = [];
+  for (const jahr of seasons) {
+    const ov = jahr === cur.jahr ? cur : await dbkv.overview(jahr);
+    const done = jahr < current;                  // abgeschlossene Saison → Rohdaten zwischenspeichern
+    for (const info of ov.ligen) {
+      const file = `${jahr}-${info.liga}.json`;
+      if (done && read(file) && !flag('neu') && !fresh.has(jahr)) { log(`${jahr} ${info.name}: vorhanden`); continue; }
+      log(`${jahr} ${info.name} (liga=${info.liga})`);
+      try {
+        const data = await dbkv.ligaSaison(jahr, info, { cache: done && !fresh.has(jahr), log });
+        write(file, data);
+        changed.push(file);
+        if (jahr === current) index.ligen.push({ liga: info.liga, name: data.name, kurz: data.kurz, teams: data.teams });
+      } catch (e) { console.error(`  ! ${e.message}`); process.exitCode = 1; }
+    }
+  }
+  write('index.json', index);
+  const fullRun = seasons.some(j => j < current && !fresh.has(j));      // --von: alle Saisons liegen lokal vor
+  const noTiers = oldCareer && (!oldCareer.tiers || !oldCareer.subs);
+  if (fullRun || !oldCareer || fresh.size || noTiers) {
+    const c = fullRun || !oldCareer || noTiers ? career(current - 1) : extendCareer(oldCareer, current - 1);
+    c.tiers = true; c.subs = true;
+    if (Object.keys(c.players).length) { write('career.json', c); changed.push('career.json'); log(`Karriere: ${Object.keys(c.players).length} Spieler bis ${current - 1}`); }
+  }
+
+  if (flag('upload')) {
+    log('Hochladen nach Firestore …');
+    await upload('index', index);
+    for (const l of index.ligen) await upload(`${current}-${l.liga}`, read(`${current}-${l.liga}.json`));
+    if (changed.includes('career.json')) await upload('career', read('career.json'));
+    // Direkter Vergleich nur mit vollständigem Archiv (sonst würden die Dokumente mit weniger Daten überschrieben)
+    const archive = seasonFiles().filter(x => x.jahr < current).length;
+    const h2h = archive >= 20 ? buildH2H(index) : {};
+    if (archive < 20) log('Direkter Vergleich übersprungen – frühere Saisons fehlen lokal (tools/dbkv/out).');
+    log(`Direkter Vergleich: ${Object.keys(h2h).length} Mannschaften`);
+    for (const [id, games] of Object.entries(h2h)) {
+      try { await upload(id, { games }); } catch (e) { console.error('  ! ' + e.message); }
+    }
+  }
+  log('Fertig.');
+})().catch(e => { console.error(e); process.exit(1); });

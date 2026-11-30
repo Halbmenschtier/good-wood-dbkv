@@ -1,0 +1,60 @@
+# Holt die Bundesliga-Daten vom DBKV-Infosystem und legt sie in Firestore ab (Sammlung „dbkv“) – ohne PC.
+# Einrichtung: GitHub → Repository → Settings → Secrets and variables → Actions → New repository secret
+#   Name: FIREBASE_SERVICE_ACCOUNT   Wert: Inhalt der JSON-Datei des Firebase-Dienstkontos
+# Zeiten in UTC (Winterzeit = UTC+1, Sommerzeit = UTC+2).
+name: DBKV-Ligadaten
+
+on:
+  schedule:
+    - cron: '0 5,17 * * *'          # normaler Abgleich täglich ≈6 und 18 Uhr (alle Ligen, Karriere, direkter Vergleich)
+    - cron: '55 10 * * 6'           # Samstag: Spieltag-Modus ab ≈12 Uhr (Winter) / 13 Uhr (Sommer), jede Minute, ca. 6 Stunden
+    - cron: '55 7 * * 0'            # Sonntag: Spieltag-Modus ab ≈9 Uhr (Winter) / 10 Uhr (Sommer), jede Minute, ca. 6 Stunden
+  workflow_dispatch:
+    inputs:
+      von:
+        description: 'Auch frühere Saisons holen ab Jahr (z. B. 2012) – nur für die Karriere-Statistik nötig'
+        required: false
+        default: ''
+
+permissions:
+  contents: write          # neue/abgeschlossene Saisons zurück ins Archiv schreiben
+
+jobs:
+  sync:
+    # Normaler Abgleich: alle Ligen, Karriere-Statistik, direkter Vergleich
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 5,17 * * *'
+    concurrency: dbkv-sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Abgleich
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          VON: ${{ github.event.inputs.von }}
+        run: |
+          if [ -n "$VON" ]; then node tools/dbkv/sync.js --upload --von "$VON"; else node tools/dbkv/sync.js --upload; fi
+      - name: Archiv aktualisieren
+        run: |
+          git config user.name "dbkv-bot"
+          git config user.email "dbkv-bot@users.noreply.github.com"
+          git add tools/dbkv/out/*.json
+          git diff --cached --quiet || (git commit -m "DBKV-Daten aktualisiert" && git push)
+
+  live:
+    # Spieltag: alle Ligen, die heute spielen und noch offene Spiele haben – für alle Vereine, die die App nutzen; jede Minute
+    if: github.event.schedule == '55 10 * * 6' || github.event.schedule == '55 7 * * 0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Spieltag-Modus
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node tools/dbkv/sync.js --upload --live alle --minuten 350 --takt 60

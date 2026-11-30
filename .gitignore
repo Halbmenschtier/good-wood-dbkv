@@ -1,0 +1,13 @@
+# GitHub-Repository nur für den automatischen DBKV-Abruf (öffentlich möglich):
+# Es wird NUR tools/dbkv (Abruf + Archiv) und der GitHub-Ablauf hochgeladen – die App selbst bleibt privat auf diesem PC.
+/*
+!/.gitignore
+!/.github/
+!/tools/
+/tools/*
+!/tools/dbkv/
+/tools/dbkv/out/cache/
+
+# Dienstkonto-Schlüssel niemals einchecken
+*firebase-adminsdk*.json
+*.log
