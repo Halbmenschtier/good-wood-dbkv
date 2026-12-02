@@ -259,6 +259,38 @@ async function sendPush(sub, msg) {
   } else console.error('  ! Push fehlgeschlagen: ' + t.slice(0, 200));
   return false;
 }
+/** Zwischenstand melden, sobald je Seite 2 bzw. 4 Kegler fertig sind (Endstand meldet notifyResults). */
+async function notifyLive(data) {
+  try {
+    const done = await sentSet();
+    const g0 = genderOf(data.name || data.kurz);
+    let n = 0;
+    for (const x of data.games || []) {
+      if (!x.live || x.res?.holz) continue;
+      const k = Math.min(x.live.home.length, x.live.away.length);
+      if (k >= x.live.n) continue;   // alle fertig → gleich kommt „Ergebnis ist da“
+      const block = [4, 2].find(b => k >= b && b < x.live.n);
+      if (!block) continue;
+      const key = `zw-${data.jahr}-${data.liga}-${x.no}-${block}`;
+      if (done.has(key)) continue;
+      done.add(key); if (block === 4) done.add(`zw-${data.jahr}-${data.liga}-${x.no}-2`);
+      const sum = ps => ps.slice(0, k).reduce((a, p) => a + (p.holz || 0), 0);
+      const hs = sum(x.live.home), as = sum(x.live.away);
+      for (const sub of await subscribers([pushKey(g0, x.home), pushKey(g0, x.away)])) {
+        if (!sub.token || !wants(sub, 'zwischen')) continue;
+        const weHome = sub.teams.includes(pushKey(g0, x.home));
+        const [we, they] = weHome ? [hs, as] : [as, hs], d = we - they;
+        if (await sendPush(sub, {
+          title: `🎳 Zwischenstand: ${x.home} – ${x.away}`,
+          body: `Nach ${k} von ${x.live.n} Keglern: ${we.toLocaleString('de-DE')} : ${they.toLocaleString('de-DE')} Holz (${d >= 0 ? '+' : ''}${d}) · jetzt posten`,
+          url: `#/create?type=zwischenstand&match=dbkv-${data.jahr}-${data.liga}-${x.no}`, tag: `zw-${data.jahr}-${data.liga}-${x.no}`,
+        })) n++;
+      }
+    }
+    if (n) { await saveSent(); log(`  🔔 ${n} Zwischenstand-Mitteilung(en)`); }
+  } catch (e) { console.error('  ! Zwischenstand: ' + e.message); }
+}
+
 /** Neue Ergebnisse einer Liga melden. Fehler hier dürfen den Abruf nie stoppen. */
 async function notifyResults(prev, data) {
   if (!flag('upload') || !prev) return;          // ohne vorherigen Stand wäre alles „neu“
@@ -337,10 +369,22 @@ async function liveRound(team) {
             if (!g.res.p && r.p[0] !== null) g.res.p = r.p;
           }
         }
+        // Liveticker: Zwischenstände der heutigen Spiele (Kegler erscheinen, sobald sie fertig sind)
+        const todays = data.games.filter(g => g.date === today && !g.res?.holz);
+        const sts = [...new Set(todays.map(g => g.spieltag).filter(Boolean))];
+        for (const st of sts) {
+          let lv = []; try { lv = await dbkv.live(cur.jahr, info.liga, st); } catch { continue; }
+          for (const x of lv) {
+            const g = byNo.get(x.no); if (!g || g.res?.holz) continue;
+            const done = x.players.map(ps => ps.filter(p => p.holz));
+            if (done[0].length || done[1].length) g.live = { home: done[0], away: done[1], n: Math.max(x.players[0].length, x.players[1].length, 6), at: new Date().toISOString() };
+          }
+        }
+        for (const g of data.games) if (g.live && g.res?.holz) delete g.live;   // Endstand da → Live-Werte weg
         data.updatedAt = new Date().toISOString();
       }
       write(file, data);
-      if (flag('upload')) { await upload(`${cur.jahr}-${info.liga}`, data); await notifyResults(prev, data); }
+      if (flag('upload')) { await upload(`${cur.jahr}-${info.liga}`, data); await notifyResults(prev, data); await notifyLive(data); }
     } catch (e) { console.error(`  ! ${info.name}: ${e.message}`); }
   }
 }

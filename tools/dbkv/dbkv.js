@@ -261,4 +261,32 @@ async function ligaSaison(jahr, info, { cache = false, log = () => {} } = {}) {
   };
 }
 
-module.exports = { configure, overview, spielplan, ergebnisse, spielberichte, ligaSaison };
+/* ---------- Liveticker (während des Spiels): Kegler erscheinen, sobald sie fertig sind ----------
+ * scripts/templates/bundesliga/live.php?jahr=…&liga=…&spieltag=… → je Spiel (Nummer) beide Mannschaften mit Name/Holz/MWP. */
+async function live(jahr, liga, spieltag) {
+  const html = await get(`scripts/templates/bundesliga/live.php?jahr=${jahr}&liga=${liga}&spieltag=${spieltag}`);
+  const games = [];
+  const parts = html.split(/<h3>\s*Spiel Nummer\s*/i).slice(1);
+  for (const part of parts) {
+    const no = Number((part.match(/^(\d+)/) || [])[1]);
+    if (!no) continue;
+    const teams = [...part.matchAll(/<h5>([\s\S]*?)<\/h5>([\s\S]*?)<\/table>/g)].slice(0, 2);
+    const sides = teams.map(([, name, tbl]) => {
+      const players = [];
+      for (const cells of rowsOf(tbl)) {
+        if (cells.length < 2) continue;
+        const raw = decode(cells[0]);
+        if (!raw || /^Name$/i.test(raw) || raw.startsWith('*+')) continue;   // Kopfzeile / Einwechsel-Hinweis
+        const holz = num(decode(cells[1]));
+        const nm = raw.replace(/\*/g, '').trim();
+        const [last, first] = nm.split(',').map(s => s.trim());
+        players.push({ name: first ? `${first} ${last}` : nm, holz: holz && holz > 0 ? holz : null, mwp: num(decode(cells[2] || '')) });
+      }
+      return { team: decode(name), players };
+    });
+    if (sides.length === 2) games.push({ no, teams: sides.map(s => s.team), players: sides.map(s => s.players) });
+  }
+  return games;
+}
+
+module.exports = { configure, overview, spielplan, ergebnisse, spielberichte, ligaSaison, live };
