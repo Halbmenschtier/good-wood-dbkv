@@ -261,6 +261,24 @@ async function ligaSaison(jahr, info, { cache = false, log = () => {} } = {}) {
   };
 }
 
+/* ---------- Klubanschriften (PDF): Spielstätte, Anschrift und Bahnen je Mannschaft ----------
+ * Kontaktdaten der Ansprechpartner (Mail, Telefon) werden bewusst NICHT übernommen. */
+async function adressen(jahr, liga) {
+  const items = pdfItems(await get(`scripts/pdf/bundesliga/adressen_klubs.php?jahr=${jahr}&type=I&liga=${liga}`, { binary: true }));
+  const out = {};
+  let cur = null, wantAddr = false;
+  for (const l of lines(items)) {
+    const left = l.items.find(i => i.x < 100);
+    if (left && !/Klubanschriften/i.test(left.text)) { cur = left.text.trim(); wantAddr = false; continue; }
+    if (!cur) continue;
+    const lanes = l.items.find(i => i.x >= 100 && i.x < 160 && /^\d+\s*-\s*\d+$/.test(i.text.trim()));
+    const mid = l.items.find(i => i.x >= 160 && i.x < 300);
+    if (lanes && mid) { out[cur] = { venue: mid.text.trim(), lanes: lanes.text.replace(/\s+/g, ''), address: '' }; wantAddr = true; continue; }
+    if (wantAddr && mid && out[cur]) { out[cur].address = mid.text.trim(); wantAddr = false; }
+  }
+  return out;
+}
+
 /* ---------- Liveticker (während des Spiels): Kegler erscheinen, sobald sie fertig sind ----------
  * scripts/templates/bundesliga/live.php?jahr=…&liga=…&spieltag=… → je Spiel (Nummer) beide Mannschaften mit Name/Holz/MWP. */
 async function live(jahr, liga, spieltag) {
@@ -289,4 +307,4 @@ async function live(jahr, liga, spieltag) {
   return games;
 }
 
-module.exports = { configure, overview, spielplan, ergebnisse, spielberichte, ligaSaison, live };
+module.exports = { configure, overview, spielplan, ergebnisse, spielberichte, ligaSaison, live, adressen };

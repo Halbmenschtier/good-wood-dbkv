@@ -463,6 +463,7 @@ if (flag('plan')) {
       try {
         const prev = jahr === current ? read(file) : null;
         const data = await dbkv.ligaSaison(jahr, info, { cache: done && !fresh.has(jahr), log });
+        if (jahr === current) { try { data.venues = await dbkv.adressen(jahr, info.liga); } catch (e) { console.error('  ! Spielorte: ' + e.message); } }   // Spielstätten (ohne Kontaktdaten)
         write(file, data);
         if (prev) pendingPush.push([prev, data]);
         changed.push(file);
