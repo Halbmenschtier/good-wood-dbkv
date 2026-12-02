@@ -171,7 +171,8 @@ async function subscribers(keys) {
 const parseSubs = rows => rows.filter(x => x.document).map(x => {
   const F = x.document.fields;
   return { name: x.document.name, token: F.token?.stringValue, clubId: F.clubId?.stringValue || '',
-    teams: (F.teams?.arrayValue?.values || []).map(v => v.stringValue), kinds: F.kinds ? (F.kinds.arrayValue?.values || []).map(v => v.stringValue) : null };
+    teams: (F.teams?.arrayValue?.values || []).map(v => v.stringValue), kinds: F.kinds ? (F.kinds.arrayValue?.values || []).map(v => v.stringValue) : null,
+    plan: (F.plan?.arrayValue?.values || []).map(v => Object.fromEntries(Object.entries(v.mapValue?.fields || {}).map(([k, x]) => [k, x.stringValue ?? Number(x.integerValue ?? x.doubleValue ?? 0)]))) };
 });
 /** Möchte das Gerät diese Art Mitteilung? Ältere Anmeldungen ohne Auswahl bekommen alles. */
 const wants = (sub, kind) => !sub.kinds || sub.kinds.includes(kind);
@@ -181,7 +182,7 @@ async function allSubscribers() {
   if (!r.ok) throw new Error('Push-Empfänger lesen: ' + await r.text());
   return parseSubs(await r.json());
 }
-const saveSent = () => upload('push-sent', { keys: [...sent].slice(-800) });
+const saveSent = () => upload('push-sent', { keys: [...sent].slice(-3000) });
 const berlin = (d = new Date()) => ({ date: d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }), hour: Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', hourCycle: 'h23' }).format(d)) });
 const SITE = 'https://good-wood-9e207.web.app';
 
@@ -199,35 +200,26 @@ async function clubPosted(clubId, matchId, type) {
   return (await postedCache.get(k)).includes(type);
 }
 
-/** Posting-Erinnerung zu den Spielen eines Tages: wann = 'morgen' (Spieltag-Post) oder 'heute' (Aufstellung). */
-async function remindGames(wann) {
-  if (!flag('upload')) return;
+/** Redaktionsplan: fällige Punkte (bis 40 Min. alt) an das jeweilige Gerät – außer der Verein hat den Post schon erstellt. */
+async function sendPlan() {
   try {
-    const idx = read('index.json'); if (!idx) return;
-    const b = berlin(), tag = wann === 'heute' ? b.date : berlin(new Date(Date.now() + 864e5)).date;
-    const type = wann === 'heute' ? 'aufstellung' : 'spieltag';
-    const done = await sentSet();
+    const now = Date.now(), done = await sentSet();
     let n = 0;
-    for (const l of idx.ligen) {
-      const data = read(`${idx.current}-${l.liga}.json`); if (!data) continue;
-      const g = genderOf(data.name || data.kurz);
-      for (const x of (data.games || []).filter(x => x.date === tag && !x.res?.holz)) {
-        const key = `posten-${wann}-${data.jahr}-${data.liga}-${x.no}`;
+    for (const sub of await allSubscribers()) {
+      if (!sub.token || !wants(sub, 'posten')) continue;
+      const dev = sub.name.split('/').pop().slice(0, 12);
+      for (const p of sub.plan || []) {
+        if (!p.at || p.at > now || p.at < now - 40 * 60e3) continue;
+        const key = `p-${dev}-${p.key}`;
         if (done.has(key)) continue;
         done.add(key);
-        const matchId = `dbkv-${data.jahr}-${data.liga}-${x.no}`;
-        for (const sub of await subscribers([pushKey(g, x.home), pushKey(g, x.away)])) {
-          if (!sub.token || !wants(sub, 'posten') || await clubPosted(sub.clubId, matchId, type)) continue;
-          const msg = wann === 'heute'
-            ? { title: `🎳 Heute Spieltag: ${x.home} – ${x.away}`, body: 'Aufstellung schon gepostet? In einer Minute erledigt.' }
-            : { title: `📣 Morgen Spieltag: ${x.home} – ${x.away}`, body: 'Spieltag-Post schon erstellt? Jetzt ankündigen.' };
-          if (await sendPush(sub, { ...msg, url: `#/create?type=${type}&match=${matchId}`, tag: key })) n++;
-        }
+        if (p.matchId && await clubPosted(sub.clubId, p.matchId, p.type)) continue;
+        if (await sendPush(sub, { title: p.title, body: p.body || 'Jetzt posten', url: p.url || '#/plan', tag: `plan-${p.key}` })) n++;
       }
     }
     await saveSent();
-    if (n) log(`  🔔 ${n} Posting-Erinnerung(en) (${wann})`);
-  } catch (e) { console.error('  ! Erinnerung: ' + e.message); }
+    log(`Redaktionsplan: ${n} Mitteilung(en) gesendet`);
+  } catch (e) { console.error('  ! Redaktionsplan: ' + e.message); }
 }
 
 /** Neue App-Version → einmal an alle Geräte (nur tagsüber; beim allerersten Lauf nur merken). */
@@ -390,7 +382,9 @@ async function liveRound(team) {
 }
 
 /* ---------- Ablauf ---------- */
-if (opt('live')) {
+if (flag('plan')) {
+  sendPlan().then(() => notifyAppUpdate()).catch(e => { console.error(e); process.exit(1); });
+} else if (opt('live')) {
   (async () => {
     const team = opt('live'), minutes = Number(opt('minuten', 0)), takt = Math.max(30, Number(opt('takt', 60)));
     const end = Date.now() + minutes * 60000;
@@ -398,7 +392,7 @@ if (opt('live')) {
     do {
       const t0 = Date.now();
       try { await liveRound(team); log(`${new Date().toLocaleTimeString('de-DE')} Live-Abgleich fertig`); } catch (e) { console.error(e.message); }
-      if (!reminded) { reminded = true; await remindGames('heute'); await notifyAppUpdate(); }
+      if (!reminded) { reminded = true; await notifyAppUpdate(); }
       if (!minutes) break;
       const wait = takt * 1000 - (Date.now() - t0);
       if (wait > 0) await new Promise(r => setTimeout(r, wait));
@@ -454,7 +448,6 @@ if (opt('live')) {
     await upload('index', index);
     for (const l of index.ligen) await upload(`${current}-${l.liga}`, read(`${current}-${l.liga}.json`));
     for (const [prev, data] of pendingPush) await notifyResults(prev, data);
-    if (berlin().hour >= 15) await remindGames('morgen');   // Abendlauf (≈18 Uhr), nicht der Frühlauf
     await notifyAppUpdate();
     if (changed.includes('career.json')) await upload('career', read('career.json'));
     // Direkter Vergleich nur mit vollständigem Archiv (sonst würden die Dokumente mit weniger Daten überschrieben)
