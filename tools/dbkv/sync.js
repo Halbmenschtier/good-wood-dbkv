@@ -241,7 +241,6 @@ async function notifyAppUpdate() {
     const state = await download('push-app');
     if (state?.v === e.v) return;
     await upload('push-app', { v: e.v });
-    if (!state) { log(`  App-Version ${e.v} gemerkt`); return; }
     let n = 0;
     for (const sub of await allSubscribers()) if (sub.token && wants(sub, 'update') && await sendPush(sub, { title: `✨ Good Wood ${e.v}: ${e.title}`, body: e.items[0] || 'Jetzt öffnen und ansehen, was neu ist.', url: '#/neu', tag: `update-${e.v}` })) n++;
     log(`  🔔 Update-Mitteilung ${e.v} an ${n} Gerät(e)`);
