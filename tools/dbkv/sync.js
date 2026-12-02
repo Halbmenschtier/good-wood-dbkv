@@ -166,7 +166,86 @@ async function subscribers(keys) {
       where: { fieldFilter: { field: { fieldPath: 'teams' }, op: 'ARRAY_CONTAINS_ANY', value: { arrayValue: { values: keys.map(k => ({ stringValue: k })) } } } } } }),
   });
   if (!r.ok) throw new Error('Push-Empfänger lesen: ' + await r.text());
-  return (await r.json()).filter(x => x.document).map(x => ({ name: x.document.name, token: x.document.fields.token?.stringValue, teams: (x.document.fields.teams?.arrayValue?.values || []).map(v => v.stringValue) }));
+  return parseSubs(await r.json());
+}
+const parseSubs = rows => rows.filter(x => x.document).map(x => {
+  const F = x.document.fields;
+  return { name: x.document.name, token: F.token?.stringValue, clubId: F.clubId?.stringValue || '',
+    teams: (F.teams?.arrayValue?.values || []).map(v => v.stringValue), kinds: F.kinds ? (F.kinds.arrayValue?.values || []).map(v => v.stringValue) : null };
+});
+/** Möchte das Gerät diese Art Mitteilung? Ältere Anmeldungen ohne Auswahl bekommen alles. */
+const wants = (sub, kind) => !sub.kinds || sub.kinds.includes(kind);
+async function allSubscribers() {
+  const r = await fetch(`${fsBase}:runQuery`, { method: 'POST', headers: { Authorization: 'Bearer ' + await auth(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'pushTokens' }] } }) });
+  if (!r.ok) throw new Error('Push-Empfänger lesen: ' + await r.text());
+  return parseSubs(await r.json());
+}
+const saveSent = () => upload('push-sent', { keys: [...sent].slice(-800) });
+const berlin = (d = new Date()) => ({ date: d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }), hour: Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', hourCycle: 'h23' }).format(d)) });
+const SITE = 'https://good-wood-9e207.web.app';
+
+/** Hat der Verein zu diesem Spiel schon einen Post dieser Art erstellt? (Sammlung clubs/{id}/posts der App) */
+const postedCache = new Map();
+async function clubPosted(clubId, matchId, type) {
+  if (!clubId) return false;
+  const k = `${clubId}|${matchId}`;
+  if (!postedCache.has(k)) postedCache.set(k, (async () => {
+    const r = await fetch(`${fsBase}/clubs/${clubId}:runQuery`, { method: 'POST', headers: { Authorization: 'Bearer ' + await auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'posts' }], where: { fieldFilter: { field: { fieldPath: 'matchId' }, op: 'EQUAL', value: { stringValue: matchId } } } } }) });
+    if (!r.ok) return [];
+    return (await r.json()).filter(x => x.document).map(x => x.document.fields.type?.stringValue);
+  })());
+  return (await postedCache.get(k)).includes(type);
+}
+
+/** Posting-Erinnerung zu den Spielen eines Tages: wann = 'morgen' (Spieltag-Post) oder 'heute' (Aufstellung). */
+async function remindGames(wann) {
+  if (!flag('upload')) return;
+  try {
+    const idx = read('index.json'); if (!idx) return;
+    const b = berlin(), tag = wann === 'heute' ? b.date : berlin(new Date(Date.now() + 864e5)).date;
+    const type = wann === 'heute' ? 'aufstellung' : 'spieltag';
+    const done = await sentSet();
+    let n = 0;
+    for (const l of idx.ligen) {
+      const data = read(`${idx.current}-${l.liga}.json`); if (!data) continue;
+      const g = genderOf(data.name || data.kurz);
+      for (const x of (data.games || []).filter(x => x.date === tag && !x.res?.holz)) {
+        const key = `posten-${wann}-${data.jahr}-${data.liga}-${x.no}`;
+        if (done.has(key)) continue;
+        done.add(key);
+        const matchId = `dbkv-${data.jahr}-${data.liga}-${x.no}`;
+        for (const sub of await subscribers([pushKey(g, x.home), pushKey(g, x.away)])) {
+          if (!sub.token || !wants(sub, 'posten') || await clubPosted(sub.clubId, matchId, type)) continue;
+          const msg = wann === 'heute'
+            ? { title: `🎳 Heute Spieltag: ${x.home} – ${x.away}`, body: 'Aufstellung schon gepostet? In einer Minute erledigt.' }
+            : { title: `📣 Morgen Spieltag: ${x.home} – ${x.away}`, body: 'Spieltag-Post schon erstellt? Jetzt ankündigen.' };
+          if (await sendPush(sub, { ...msg, url: `#/create?type=${type}&match=${matchId}`, tag: key })) n++;
+        }
+      }
+    }
+    await saveSent();
+    if (n) log(`  🔔 ${n} Posting-Erinnerung(en) (${wann})`);
+  } catch (e) { console.error('  ! Erinnerung: ' + e.message); }
+}
+
+/** Neue App-Version → einmal an alle Geräte (nur tagsüber; beim allerersten Lauf nur merken). */
+async function notifyAppUpdate() {
+  if (!flag('upload')) return;
+  try {
+    const h = berlin().hour;
+    if (h < 8 || h > 21) return;
+    const log0 = await (await fetch(`${SITE}/changelog.json`, { cache: 'no-store' })).json();
+    const e = log0[0]; if (!e?.v) return;
+    const state = await download('push-app');
+    if (state?.v === e.v) return;
+    await upload('push-app', { v: e.v });
+    if (!state) { log(`  App-Version ${e.v} gemerkt`); return; }
+    let n = 0;
+    for (const sub of await allSubscribers()) if (sub.token && wants(sub, 'update') && await sendPush(sub, { title: `✨ Good Wood ${e.v}: ${e.title}`, body: e.items[0] || 'Jetzt öffnen und ansehen, was neu ist.', url: '#/neu', tag: `update-${e.v}` })) n++;
+    log(`  🔔 Update-Mitteilung ${e.v} an ${n} Gerät(e)`);
+  } catch (err) { console.error('  ! Update-Mitteilung: ' + err.message); }
 }
 async function sendPush(sub, msg) {
   const r = await fetch(`https://fcm.googleapis.com/v1/projects/${PROJECT}/messages:send`, {
@@ -197,7 +276,7 @@ async function notifyResults(prev, data) {
       const subs = await subscribers([pushKey(g, x.home), pushKey(g, x.away)]);
       const pts = x.res.p && (x.res.p[0] || x.res.p[1]) ? `${x.res.p[0]}:${x.res.p[1]}` : `${x.res.holz[0]}:${x.res.holz[1]}`;
       for (const sub of subs) {
-        if (!sub.token) continue;
+        if (!sub.token || !wants(sub, 'ergebnis')) continue;
         const ours = sub.teams.includes(pushKey(g, x.home)) ? x.home : x.away;
         const won = ours === x.home ? x.res.holz[0] > x.res.holz[1] : x.res.holz[1] > x.res.holz[0];
         const p = x.res.p || [0, 0], i = ours === x.home ? 0 : 1;
@@ -209,7 +288,7 @@ async function notifyResults(prev, data) {
         })) n++;
       }
     }
-    await upload('push-sent', { keys: [...done].slice(-500) });
+    await saveSent();
     if (n) log(`  🔔 ${n} Mitteilung(en) zu neuen Ergebnissen gesendet`);
   } catch (e) { console.error('  ! Push: ' + e.message); }
 }
@@ -272,9 +351,11 @@ if (opt('live')) {
   (async () => {
     const team = opt('live'), minutes = Number(opt('minuten', 0)), takt = Math.max(30, Number(opt('takt', 60)));
     const end = Date.now() + minutes * 60000;
+    let reminded = false;
     do {
       const t0 = Date.now();
       try { await liveRound(team); log(`${new Date().toLocaleTimeString('de-DE')} Live-Abgleich fertig`); } catch (e) { console.error(e.message); }
+      if (!reminded) { reminded = true; await remindGames('heute'); await notifyAppUpdate(); }
       if (!minutes) break;
       const wait = takt * 1000 - (Date.now() - t0);
       if (wait > 0) await new Promise(r => setTimeout(r, wait));
@@ -330,6 +411,8 @@ if (opt('live')) {
     await upload('index', index);
     for (const l of index.ligen) await upload(`${current}-${l.liga}`, read(`${current}-${l.liga}.json`));
     for (const [prev, data] of pendingPush) await notifyResults(prev, data);
+    if (berlin().hour >= 15) await remindGames('morgen');   // Abendlauf (≈18 Uhr), nicht der Frühlauf
+    await notifyAppUpdate();
     if (changed.includes('career.json')) await upload('career', read('career.json'));
     // Direkter Vergleich nur mit vollständigem Archiv (sonst würden die Dokumente mit weniger Daten überschrieben)
     const archive = seasonFiles().filter(x => x.jahr < current).length;
