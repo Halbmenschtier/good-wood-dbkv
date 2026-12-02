@@ -1,0 +1,114 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Good Wood//DBKV-Spielplan//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:KSC Carat Bremen – Spielplan
+X-WR-TIMEZONE:Europe/Berlin
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+BEGIN:VTIMEZONE
+TZID:Europe/Berlin
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:2027-1-5@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20260913T100000
+DURATION:PT4H
+SUMMARY:🎳 Grün-Weiß Cuxhaven – KSC Carat Bremen 3:0 (4390:4350)
+DESCRIPTION:Bundesliga Damen\, 1. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-1-7@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20260913T100000
+DURATION:PT4H
+SUMMARY:🎳 KSC Carat Bremen – Spielgemeinschaft Eberswalde 1:2 (4411:4432)
+DESCRIPTION:Bundesliga Damen\, 1. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-1-14@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261025T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Sportkegler Kiel – KSC Carat Bremen 0:3 (4356:4358)
+DESCRIPTION:Bundesliga Damen\, 2. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-1-16@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261025T100000
+DURATION:PT4H
+SUMMARY:🎳 KSC Carat Bremen – Team 08 - 19 Hamburg 0:3 (4336:4337)
+DESCRIPTION:Bundesliga Damen\, 2. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-1-33@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261129T100000
+DURATION:PT4H
+SUMMARY:🎳 KSC Carat Bremen – MSC Waren 0:3 (4344:4409)
+DESCRIPTION:Bundesliga Damen\, 3. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-1-36@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261129T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide 1910 – KSC Carat Bremen 3:0 (4385:4359)
+DESCRIPTION:Bundesliga Damen\, 3. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-1-41@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270124T100000
+DURATION:PT4H
+SUMMARY:🎳 Grün-Weiß Süplingen – KSC Carat Bremen
+DESCRIPTION:Bundesliga Damen\, 4. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-1-43@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270124T100000
+DURATION:PT4H
+SUMMARY:🎳 KSC Carat Bremen – SG LTS / KCN Bremerhaven
+DESCRIPTION:Bundesliga Damen\, 4. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-1-49@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270221T100000
+DURATION:PT4H
+SUMMARY:🎳 KSC Carat Bremen – SG Holstein II
+DESCRIPTION:Bundesliga Damen\, 5. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-1-52@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270221T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Holstein I – KSC Carat Bremen
+DESCRIPTION:Bundesliga Damen\, 5. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-1-64@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270320T130000
+DURATION:PT4H
+SUMMARY:🎳 KSC Carat Bremen – SpG FE 27 / Hansa Berlin
+DESCRIPTION:Bundesliga Damen\, 6. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+END:VCALENDAR

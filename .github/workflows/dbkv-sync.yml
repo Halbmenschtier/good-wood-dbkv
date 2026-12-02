@@ -42,7 +42,7 @@ jobs:
         run: |
           git config user.name "dbkv-bot"
           git config user.email "dbkv-bot@users.noreply.github.com"
-          git add tools/dbkv/out/*.json
+          git add tools/dbkv/out/*.json tools/dbkv/out/ics/*.ics
           git diff --cached --quiet || (git commit -m "DBKV-Daten aktualisiert" && git push)
 
   plan:

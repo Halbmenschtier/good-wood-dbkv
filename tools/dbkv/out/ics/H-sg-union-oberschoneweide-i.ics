@@ -1,0 +1,202 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Good Wood//DBKV-Spielplan//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:SG Union Oberschöneweide I – Spielplan
+X-WR-TIMEZONE:Europe/Berlin
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+BEGIN:VTIMEZONE
+TZID:Europe/Berlin
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:2027-2-67@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20260912T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide I – Spielgemeinschaft Eberswalde 3:0 (5475:5339)
+DESCRIPTION:1. Bundesliga Herren\, 1. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-73@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20260913T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide I – SV Blau-Weiß 76 Stavenhagen 3:0 (5477:5354)
+DESCRIPTION:1. Bundesliga Herren\, 2. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-79@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261010T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Sportkegler Kiel I – SG Union Oberschöneweide I 2:1 (5316:5266)
+DESCRIPTION:1. Bundesliga Herren\, 3. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-86@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261011T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Sportkegler Kiel II – SG Union Oberschöneweide I 1:2 (5292:5292)
+DESCRIPTION:1. Bundesliga Herren\, 4. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-91@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261024T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide I – SV Binde 3:0 (5514:5299)
+DESCRIPTION:1. Bundesliga Herren\, 5. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-97@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261025T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide I – KSK Rivalen Hannover 3:0 (5517:5383)
+DESCRIPTION:1. Bundesliga Herren\, 6. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-103@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261107T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Holstein – SG Union Oberschöneweide I 2:1 (5489:5470)
+DESCRIPTION:1. Bundesliga Herren\, 7. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-110@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261108T100000
+DURATION:PT4H
+SUMMARY:🎳 Spielgemeinschaft Prignitz – SG Union Oberschöneweide I 0:3 (5492:5538)
+DESCRIPTION:1. Bundesliga Herren\, 8. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-115@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261128T130000
+DURATION:PT4H
+SUMMARY:🎳 SV 90 Fehrbellin – SG Union Oberschöneweide I 3:0 (5396:5265)
+DESCRIPTION:1. Bundesliga Herren\, 9. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-122@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261129T100000
+DURATION:PT4H
+SUMMARY:🎳 SVL Seedorf v. 1919 – SG Union Oberschöneweide I 0:3 (5362:5416)
+DESCRIPTION:1. Bundesliga Herren\, 10. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-127@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261212T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide I – Hertha BSC Berlin
+DESCRIPTION:1. Bundesliga Herren\, 11. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-133@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261213T100000
+DURATION:PT4H
+SUMMARY:🎳 Hertha BSC Berlin – SG Union Oberschöneweide I
+DESCRIPTION:1. Bundesliga Herren\, 12. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-139@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270109T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide I – SV 90 Fehrbellin
+DESCRIPTION:1. Bundesliga Herren\, 13. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-145@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270110T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide I – SVL Seedorf v. 1919
+DESCRIPTION:1. Bundesliga Herren\, 14. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-151@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270123T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide I – SG Sportkegler Kiel I
+DESCRIPTION:1. Bundesliga Herren\, 15. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-157@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270124T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide I – SG Sportkegler Kiel II
+DESCRIPTION:1. Bundesliga Herren\, 16. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-163@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270206T130000
+DURATION:PT4H
+SUMMARY:🎳 Spielgemeinschaft Eberswalde – SG Union Oberschöneweide I
+DESCRIPTION:1. Bundesliga Herren\, 17. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-170@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270207T100000
+DURATION:PT4H
+SUMMARY:🎳 SV Blau-Weiß 76 Stavenhagen – SG Union Oberschöneweide I
+DESCRIPTION:1. Bundesliga Herren\, 18. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-175@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270220T130000
+DURATION:PT4H
+SUMMARY:🎳 SV Binde – SG Union Oberschöneweide I
+DESCRIPTION:1. Bundesliga Herren\, 19. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-182@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270221T100000
+DURATION:PT4H
+SUMMARY:🎳 KSK Rivalen Hannover – SG Union Oberschöneweide I
+DESCRIPTION:1. Bundesliga Herren\, 20. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-187@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270306T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide I – SG Holstein
+DESCRIPTION:1. Bundesliga Herren\, 21. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-2-193@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270307T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide I – Spielgemeinschaft Prignitz
+DESCRIPTION:1. Bundesliga Herren\, 22. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+END:VCALENDAR

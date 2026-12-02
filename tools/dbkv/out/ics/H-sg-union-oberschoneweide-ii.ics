@@ -1,0 +1,138 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Good Wood//DBKV-Spielplan//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:SG Union Oberschöneweide II – Spielplan
+X-WR-TIMEZONE:Europe/Berlin
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+BEGIN:VTIMEZONE
+TZID:Europe/Berlin
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:2027-8-255@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20260912T130000
+DURATION:PT4H
+SUMMARY:🎳 Spiel- und Sportverein Kritzmow – SG Union Oberschöneweide II 3:0 (5352:5273)
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 1. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-259@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20260913T100000
+DURATION:PT4H
+SUMMARY:🎳 Spandauer SV – SG Union Oberschöneweide II 3:0 (5297:5206)
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 2. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-263@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261010T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide II – SG Greifswald / Wolgast 3:0 (5374:5280)
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 3. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-267@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261011T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide II – SG Mühlenwind Woldegk 3:0 (5374:5288)
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 4. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-271@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261107T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide II – KC Einheit 95 Schwerin 3:0 (5406:5231)
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 5. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-275@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261108T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide II – SKV Bergedorf 3:0 (5449:5293)
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 6. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-279@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261212T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Schwarz Weiß / NKC Berlin I – SG Union Oberschöneweide II
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 7. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-283@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261213T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide II – SG Schwarz Weiß / NKC Berlin I
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 8. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-287@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270109T130000
+DURATION:PT4H
+SUMMARY:🎳 KC Einheit 95 Schwerin – SG Union Oberschöneweide II
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 9. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-291@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270110T100000
+DURATION:PT4H
+SUMMARY:🎳 SKV Bergedorf – SG Union Oberschöneweide II
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 10. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-295@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270206T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide II – Spiel- und Sportverein Kritzmow
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 11. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-299@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270207T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide II – Spandauer SV
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 12. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-303@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270306T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Greifswald / Wolgast – SG Union Oberschöneweide II
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 13. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-307@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270307T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Mühlenwind Woldegk – SG Union Oberschöneweide II
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 14. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,138 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Good Wood//DBKV-Spielplan//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:SG Sportkegler Kiel III – Spielplan
+X-WR-TIMEZONE:Europe/Berlin
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+BEGIN:VTIMEZONE
+TZID:Europe/Berlin
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:2027-7-202@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20260912T130000
+DURATION:PT4H
+SUMMARY:🎳 KSG Lüneburg – SG Sportkegler Kiel III 3:0 (5370:5292)
+DESCRIPTION:2. Bundesliga Herren Staffel 1\, 1. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-7-206@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20260913T100000
+DURATION:PT4H
+SUMMARY:🎳 KSC Störtebeker Bremen – SG Sportkegler Kiel III 3:0 (5311:5219)
+DESCRIPTION:2. Bundesliga Herren Staffel 1\, 2. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-7-210@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261010T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Sportkegler Kiel III – SG Pinneberg 2:1 (5292:5287)
+DESCRIPTION:2. Bundesliga Herren Staffel 1\, 3. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-7-214@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261011T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Sportkegler Kiel III – Verein Itzehoer Sport Kegler 2:1 (5272:5238)
+DESCRIPTION:2. Bundesliga Herren Staffel 1\, 4. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-7-216@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261107T130000
+DURATION:PT4H
+SUMMARY:🎳 KSG Cuxhaven / Stade – SG Sportkegler Kiel III 3:0 (5412:5253)
+DESCRIPTION:2. Bundesliga Herren Staffel 1\, 5. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-7-219@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261108T100000
+DURATION:PT4H
+SUMMARY:🎳 LTS Bremerhaven – SG Sportkegler Kiel III 2:1 (5277:5200)
+DESCRIPTION:2. Bundesliga Herren Staffel 1\, 6. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-7-224@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261212T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Sportkegler Kiel III – Sportfreunde Husum
+DESCRIPTION:2. Bundesliga Herren Staffel 1\, 7. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-7-228@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261213T100000
+DURATION:PT4H
+SUMMARY:🎳 Sportfreunde Husum – SG Sportkegler Kiel III
+DESCRIPTION:2. Bundesliga Herren Staffel 1\, 8. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-7-232@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270109T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Sportkegler Kiel III – KSG Cuxhaven / Stade
+DESCRIPTION:2. Bundesliga Herren Staffel 1\, 9. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-7-235@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270110T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Sportkegler Kiel III – LTS Bremerhaven
+DESCRIPTION:2. Bundesliga Herren Staffel 1\, 10. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-7-242@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270206T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Sportkegler Kiel III – KSG Lüneburg
+DESCRIPTION:2. Bundesliga Herren Staffel 1\, 11. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-7-246@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270207T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Sportkegler Kiel III – KSC Störtebeker Bremen
+DESCRIPTION:2. Bundesliga Herren Staffel 1\, 12. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-7-250@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270306T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Pinneberg – SG Sportkegler Kiel III
+DESCRIPTION:2. Bundesliga Herren Staffel 1\, 13. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-7-254@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270307T100000
+DURATION:PT4H
+SUMMARY:🎳 Verein Itzehoer Sport Kegler – SG Sportkegler Kiel III
+DESCRIPTION:2. Bundesliga Herren Staffel 1\, 14. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+END:VCALENDAR

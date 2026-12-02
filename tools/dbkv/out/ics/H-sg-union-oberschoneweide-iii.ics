@@ -1,0 +1,138 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Good Wood//DBKV-Spielplan//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:SG Union Oberschöneweide III – Spielplan
+X-WR-TIMEZONE:Europe/Berlin
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+BEGIN:VTIMEZONE
+TZID:Europe/Berlin
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:2027-9-313@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20260912T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide III – SG Derenburg / Ilsenburg 0:3 (5317:5387)
+DESCRIPTION:2. Bundesliga Herren Staffel 3\, 1. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-9-318@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20260913T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide III – SG Michendorf / Seddin 0:3 (5296:5329)
+DESCRIPTION:2. Bundesliga Herren Staffel 3\, 2. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-9-319@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261010T130000
+DURATION:PT4H
+SUMMARY:🎳 SpG Motor Adlershof / Lichtenberg 47 – SG Union Oberschöneweide III 2:1 (5406:5358)
+DESCRIPTION:2. Bundesliga Herren Staffel 3\, 3. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-9-324@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261011T100000
+DURATION:PT4H
+SUMMARY:🎳 SG EBT Berlin / Eintracht Berlin – SG Union Oberschöneweide III 2:1 (5341:5258)
+DESCRIPTION:2. Bundesliga Herren Staffel 3\, 4. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-9-329@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261107T130000
+DURATION:PT4H
+SUMMARY:🎳 MPSV 95 Königs Wusterhausen – SG Union Oberschöneweide III 3:0 (5369:5239)
+DESCRIPTION:2. Bundesliga Herren Staffel 3\, 5. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-9-334@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261108T100000
+DURATION:PT4H
+SUMMARY:🎳 1. KSV Vetschau – SG Union Oberschöneweide III 3:0 (5272:5157)
+DESCRIPTION:2. Bundesliga Herren Staffel 3\, 6. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-9-338@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261212T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Schwarz-Weiß / NKC Berlin II – SG Union Oberschöneweide III
+DESCRIPTION:2. Bundesliga Herren Staffel 3\, 7. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-9-342@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261213T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide III – SG Schwarz-Weiß / NKC Berlin II
+DESCRIPTION:2. Bundesliga Herren Staffel 3\, 8. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-9-345@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270109T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide III – MPSV 95 Königs Wusterhausen
+DESCRIPTION:2. Bundesliga Herren Staffel 3\, 9. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-9-349@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270110T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide III – 1. KSV Vetschau
+DESCRIPTION:2. Bundesliga Herren Staffel 3\, 10. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-9-353@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270206T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Derenburg / Ilsenburg – SG Union Oberschöneweide III
+DESCRIPTION:2. Bundesliga Herren Staffel 3\, 11. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-9-358@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270207T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Michendorf / Seddin – SG Union Oberschöneweide III
+DESCRIPTION:2. Bundesliga Herren Staffel 3\, 12. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-9-359@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270306T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide III – SpG Motor Adlershof / Lichtenberg 47
+DESCRIPTION:2. Bundesliga Herren Staffel 3\, 13. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-9-364@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270307T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide III – SG EBT Berlin / Eintracht Berlin
+DESCRIPTION:2. Bundesliga Herren Staffel 3\, 14. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+END:VCALENDAR

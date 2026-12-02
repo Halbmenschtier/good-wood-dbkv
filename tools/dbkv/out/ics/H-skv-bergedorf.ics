@@ -1,0 +1,138 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Good Wood//DBKV-Spielplan//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:SKV Bergedorf – Spielplan
+X-WR-TIMEZONE:Europe/Berlin
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+BEGIN:VTIMEZONE
+TZID:Europe/Berlin
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:2027-8-258@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20260912T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Mühlenwind Woldegk – SKV Bergedorf 3:0 (5649:5516)
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 1. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-262@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20260913T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Greifswald / Wolgast – SKV Bergedorf 2:1 (5277:5218)
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 2. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-266@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261010T130000
+DURATION:PT4H
+SUMMARY:🎳 SKV Bergedorf – Spandauer SV 3:0 (5369:5141)
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 3. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-270@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261011T100000
+DURATION:PT4H
+SUMMARY:🎳 SKV Bergedorf – Spiel- und Sportverein Kritzmow 3:0 (5378:5187)
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 4. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-272@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261107T130000
+DURATION:PT4H
+SUMMARY:🎳 SG Schwarz Weiß / NKC Berlin I – SKV Bergedorf 3:0 (5386:5212)
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 5. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-275@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261108T100000
+DURATION:PT4H
+SUMMARY:🎳 SG Union Oberschöneweide II – SKV Bergedorf 3:0 (5449:5293)
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 6. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-280@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261212T130000
+DURATION:PT4H
+SUMMARY:🎳 SKV Bergedorf – KC Einheit 95 Schwerin
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 7. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-284@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20261213T100000
+DURATION:PT4H
+SUMMARY:🎳 KC Einheit 95 Schwerin – SKV Bergedorf
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 8. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-288@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270109T130000
+DURATION:PT4H
+SUMMARY:🎳 SKV Bergedorf – SG Schwarz Weiß / NKC Berlin I
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 9. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-291@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270110T100000
+DURATION:PT4H
+SUMMARY:🎳 SKV Bergedorf – SG Union Oberschöneweide II
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 10. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-298@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270206T130000
+DURATION:PT4H
+SUMMARY:🎳 SKV Bergedorf – SG Mühlenwind Woldegk
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 11. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-302@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270207T100000
+DURATION:PT4H
+SUMMARY:🎳 SKV Bergedorf – SG Greifswald / Wolgast
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 12. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-306@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270306T130000
+DURATION:PT4H
+SUMMARY:🎳 Spandauer SV – SKV Bergedorf
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 13. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-8-310@good-wood
+DTSTAMP:20261202T074957Z
+DTSTART;TZID=Europe/Berlin:20270307T100000
+DURATION:PT4H
+SUMMARY:🎳 Spiel- und Sportverein Kritzmow – SKV Bergedorf
+DESCRIPTION:2. Bundesliga Herren Staffel 2\, 14. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood
+END:VEVENT
+END:VCALENDAR

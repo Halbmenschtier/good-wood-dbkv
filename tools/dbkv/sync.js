@@ -95,6 +95,42 @@ function buildH2H(index) {
   return out;
 }
 
+/* ---------- Kalender-Abos (.ics) je Mannschaft ----------
+ * tools/dbkv/out/ics/<H|D>-<mannschaft>.ics – liegt im öffentlichen Repo und kann per Link abonniert werden.
+ * Anwurfzeiten: Standard Sa 13:00, So 10:00 (der DBKV-Spielplan nennt keine Uhrzeiten). */
+const icsSlug = (g, name) => `${g}-${normName(name).replace(/ß/g, 'ss').replace(/ /g, '-').slice(0, 60)}`;
+const icsEsc = v => String(v || '').replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+const VTZ = ['BEGIN:VTIMEZONE', 'TZID:Europe/Berlin', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
+  'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD', 'END:VTIMEZONE'];
+function writeIcs(index) {
+  const dir = path.join(OUT, 'ics');
+  fs.mkdirSync(dir, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  let n = 0;
+  for (const l of index.ligen) {
+    const data = read(`${index.current}-${l.liga}.json`); if (!data) continue;
+    const g = genderOf(data.name || data.kurz);
+    for (const t of data.teams || []) {
+      const team = t.name || t;
+      const ev = [];
+      for (const x of (data.games || []).filter(x => x.date && (x.home === team || x.away === team))) {
+        const wd = new Date(x.date + 'T12:00Z').getUTCDay(), hm = wd === 0 ? '1000' : '1300';
+        const res = x.res?.holz && (x.res.holz[0] || x.res.holz[1]) ? ` ${x.res.p ? x.res.p.join(':') : ''} (${x.res.holz.join(':')})` : '';
+        ev.push('BEGIN:VEVENT', `UID:${data.jahr}-${data.liga}-${x.no}@good-wood`, `DTSTAMP:${stamp}`,
+          `DTSTART;TZID=Europe/Berlin:${x.date.replace(/-/g, '')}T${hm}00`, 'DURATION:PT4H',
+          `SUMMARY:${icsEsc(`🎳 ${x.home} – ${x.away}${res}`)}`,
+          `DESCRIPTION:${icsEsc(`${data.name || data.kurz}${x.spieltag ? `, ${x.spieltag}. Spieltag` : ''}\nAnwurfzeit: Standard (Sa 13 Uhr, So 10 Uhr) – bitte beim Verein prüfen.\nErstellt mit Good Wood`)}`,
+          'END:VEVENT');
+      }
+      const cal = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Good Wood//DBKV-Spielplan//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+        `X-WR-CALNAME:${icsEsc(`${team} – Spielplan`)}`, 'X-WR-TIMEZONE:Europe/Berlin', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H', ...VTZ, ...ev, 'END:VCALENDAR'];
+      fs.writeFileSync(path.join(dir, icsSlug(g, team) + '.ics'), cal.join('\r\n') + '\r\n');
+      n++;
+    }
+  }
+  log(`Kalender: ${n} Mannschaften`);
+}
+
 /* ---------- Firestore (REST, Dienstkonto) ---------- */
 let token = null;
 function serviceAccount() {
@@ -435,6 +471,7 @@ if (flag('plan')) {
     }
   }
   write('index.json', index);
+  try { writeIcs(index); } catch (e) { console.error('  ! Kalender: ' + e.message); }
   const fullRun = seasons.some(j => j < current && !fresh.has(j));      // --von: alle Saisons liegen lokal vor
   const noTiers = oldCareer && (!oldCareer.tiers || !oldCareer.subs);
   if (fullRun || !oldCareer || fresh.size || noTiers) {
