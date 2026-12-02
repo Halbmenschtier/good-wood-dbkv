@@ -107,7 +107,7 @@ async function auth() {
   const sa = serviceAccount();
   const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
-  const unsigned = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/datastore', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 })}`;
+  const unsigned = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 })}`;
   const sig = crypto.sign('RSA-SHA256', Buffer.from(unsigned), sa.private_key).toString('base64url');
   const res = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -141,6 +141,77 @@ async function upload(id, obj) {
   });
   if (!res.ok) throw new Error(`Hochladen ${id} fehlgeschlagen: ${await res.text()}`);
   log(`  ↑ ${id} hochgeladen (${Math.round(json.length / 1024)} KB)`);
+}
+
+/* ---------- Push: „Ergebnis ist da“ an alle Geräte, die eine der beiden Mannschaften verfolgen ----------
+ * Geräte melden sich in der App an (Sammlung pushTokens: { token, teams: ["H:spielgemeinschaft eberswalde", …], uid }).
+ * Gemeldete Spiele stehen in dbkv/push-sent, damit jedes Ergebnis nur einmal kommt (auch über mehrere Abläufe hinweg). */
+const fsBase = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/${DATABASE}/documents`;
+const pushKey = (g, team) => `${g}:${normName(team)}`;
+let sent = null;
+async function sentSet() {
+  if (sent) return sent;
+  sent = new Set((await download('push-sent'))?.keys || []);
+  return sent;
+}
+/** Spiele, die in data ein Ergebnis haben, in prev aber noch nicht. */
+function newResults(prev, data) {
+  const before = new Map((prev?.games || []).map(g => [g.no, g]));
+  return (data.games || []).filter(g => g.res?.holz && (g.res.holz[0] || g.res.holz[1]) && !before.get(g.no)?.res?.holz);
+}
+async function subscribers(keys) {
+  const r = await fetch(`${fsBase}:runQuery`, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + await auth(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'pushTokens' }],
+      where: { fieldFilter: { field: { fieldPath: 'teams' }, op: 'ARRAY_CONTAINS_ANY', value: { arrayValue: { values: keys.map(k => ({ stringValue: k })) } } } } } }),
+  });
+  if (!r.ok) throw new Error('Push-Empfänger lesen: ' + await r.text());
+  return (await r.json()).filter(x => x.document).map(x => ({ name: x.document.name, token: x.document.fields.token?.stringValue, teams: (x.document.fields.teams?.arrayValue?.values || []).map(v => v.stringValue) }));
+}
+async function sendPush(sub, msg) {
+  const r = await fetch(`https://fcm.googleapis.com/v1/projects/${PROJECT}/messages:send`, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + await auth(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: { token: sub.token, data: msg, webpush: { headers: { Urgency: 'high', TTL: '86400' } } } }),
+  });
+  if (r.ok) return true;
+  const t = await r.text();
+  if (r.status === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(t)) {   // Gerät abgemeldet → Eintrag löschen
+    await fetch(`https://firestore.googleapis.com/v1/${sub.name}`, { method: 'DELETE', headers: { Authorization: 'Bearer ' + await auth() } }).catch(() => {});
+    log('  – abgemeldetes Gerät entfernt');
+  } else console.error('  ! Push fehlgeschlagen: ' + t.slice(0, 200));
+  return false;
+}
+/** Neue Ergebnisse einer Liga melden. Fehler hier dürfen den Abruf nie stoppen. */
+async function notifyResults(prev, data) {
+  if (!flag('upload') || !prev) return;          // ohne vorherigen Stand wäre alles „neu“
+  try {
+    const games = newResults(prev, data);
+    if (!games.length) return;
+    const done = await sentSet();
+    const g = genderOf(data.name || data.kurz);
+    let n = 0;
+    for (const x of games) {
+      const key = `${data.jahr}-${data.liga}-${x.no}`;
+      if (done.has(key)) continue;
+      done.add(key);
+      const subs = await subscribers([pushKey(g, x.home), pushKey(g, x.away)]);
+      const pts = x.res.p && (x.res.p[0] || x.res.p[1]) ? `${x.res.p[0]}:${x.res.p[1]}` : `${x.res.holz[0]}:${x.res.holz[1]}`;
+      for (const sub of subs) {
+        if (!sub.token) continue;
+        const ours = sub.teams.includes(pushKey(g, x.home)) ? x.home : x.away;
+        const won = ours === x.home ? x.res.holz[0] > x.res.holz[1] : x.res.holz[1] > x.res.holz[0];
+        const p = x.res.p || [0, 0], i = ours === x.home ? 0 : 1;
+        const sieg = p[i] || p[1 - i] ? (p[i] > p[1 - i] ? 'Sieg' : p[i] < p[1 - i] ? 'Niederlage' : 'Unentschieden') : (won ? 'Sieg' : 'Niederlage');
+        if (await sendPush(sub, {
+          title: `🎳 ${sieg}: ${x.home} – ${x.away} ${pts}`,
+          body: `${x.res.holz[0].toLocaleString('de-DE')} : ${x.res.holz[1].toLocaleString('de-DE')} Holz · jetzt Ergebnis-Post erstellen`,
+          url: `#/create?type=ergebnis&match=dbkv-${data.jahr}-${data.liga}-${x.no}`, tag: `erg-${key}`,
+        })) n++;
+      }
+    }
+    await upload('push-sent', { keys: [...done].slice(-500) });
+    if (n) log(`  🔔 ${n} Mitteilung(en) zu neuen Ergebnissen gesendet`);
+  } catch (e) { console.error('  ! Push: ' + e.message); }
 }
 
 /* ---------- Spieltag-Modus: nur die eigenen Ligen, nur der neueste Spieltag (wenige Anfragen je Durchlauf) ---------- */
@@ -191,7 +262,7 @@ async function liveRound(team) {
         data.updatedAt = new Date().toISOString();
       }
       write(file, data);
-      if (flag('upload')) await upload(`${cur.jahr}-${info.liga}`, data);
+      if (flag('upload')) { await upload(`${cur.jahr}-${info.liga}`, data); await notifyResults(prev, data); }
     } catch (e) { console.error(`  ! ${info.name}: ${e.message}`); }
   }
 }
@@ -225,6 +296,7 @@ if (opt('live')) {
   seasons.sort((a, b) => a - b);
   log(`DBKV-Abgleich: Saison${seasons.length > 1 ? 's' : ''} ${seasons.join(', ')}`);
 
+  const pendingPush = [];   // erst nach dem Hochladen melden (dann sind die Daten in der App schon da)
   const index = { current, season: `${current - 1}/${current}`, ligen: [], updatedAt: new Date().toISOString() };
   const changed = [];
   for (const jahr of seasons) {
@@ -235,8 +307,10 @@ if (opt('live')) {
       if (done && read(file) && !flag('neu') && !fresh.has(jahr)) { log(`${jahr} ${info.name}: vorhanden`); continue; }
       log(`${jahr} ${info.name} (liga=${info.liga})`);
       try {
+        const prev = jahr === current ? read(file) : null;
         const data = await dbkv.ligaSaison(jahr, info, { cache: done && !fresh.has(jahr), log });
         write(file, data);
+        if (prev) pendingPush.push([prev, data]);
         changed.push(file);
         if (jahr === current) index.ligen.push({ liga: info.liga, name: data.name, kurz: data.kurz, teams: data.teams });
       } catch (e) { console.error(`  ! ${e.message}`); process.exitCode = 1; }
@@ -255,6 +329,7 @@ if (opt('live')) {
     log('Hochladen nach Firestore …');
     await upload('index', index);
     for (const l of index.ligen) await upload(`${current}-${l.liga}`, read(`${current}-${l.liga}.json`));
+    for (const [prev, data] of pendingPush) await notifyResults(prev, data);
     if (changed.includes('career.json')) await upload('career', read('career.json'));
     // Direkter Vergleich nur mit vollständigem Archiv (sonst würden die Dokumente mit weniger Daten überschrieben)
     const archive = seasonFiles().filter(x => x.jahr < current).length;
