@@ -25,7 +25,7 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:2027-2-67@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20260912T130000
 DURATION:PT4H
 SUMMARY:🎳 SG Union Oberschöneweide I – Spielgemeinschaft Eberswalde 3:0 (5475:5339)
@@ -33,7 +33,7 @@ DESCRIPTION:1. Bundesliga Herren\, 1. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-74@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20260913T100000
 DURATION:PT4H
 SUMMARY:🎳 Hertha BSC Berlin – Spielgemeinschaft Eberswalde 2:1 (5481:5418)
@@ -41,7 +41,7 @@ DESCRIPTION:1. Bundesliga Herren\, 2. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-83@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20261010T130000
 DURATION:PT4H
 SUMMARY:🎳 Spielgemeinschaft Eberswalde – SV Binde 3:0 (5468:5303)
@@ -49,7 +49,7 @@ DESCRIPTION:1. Bundesliga Herren\, 3. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-89@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20261011T100000
 DURATION:PT4H
 SUMMARY:🎳 Spielgemeinschaft Eberswalde – KSK Rivalen Hannover 3:0 (5472:5413)
@@ -57,7 +57,7 @@ DESCRIPTION:1. Bundesliga Herren\, 4. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-93@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20261024T130000
 DURATION:PT4H
 SUMMARY:🎳 SV 90 Fehrbellin – Spielgemeinschaft Eberswalde 3:0 (5446:5213)
@@ -65,7 +65,7 @@ DESCRIPTION:1. Bundesliga Herren\, 5. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-100@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20261025T100000
 DURATION:PT4H
 SUMMARY:🎳 SVL Seedorf v. 1919 – Spielgemeinschaft Eberswalde 2:1 (5376:5343)
@@ -73,7 +73,7 @@ DESCRIPTION:1. Bundesliga Herren\, 6. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-107@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20261107T130000
 DURATION:PT4H
 SUMMARY:🎳 Spielgemeinschaft Eberswalde – SG Sportkegler Kiel I 2:1 (5463:5411)
@@ -81,7 +81,7 @@ DESCRIPTION:1. Bundesliga Herren\, 7. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-113@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20261108T100000
 DURATION:PT4H
 SUMMARY:🎳 Spielgemeinschaft Eberswalde – SG Sportkegler Kiel II 3:0 (5449:5395)
@@ -89,7 +89,7 @@ DESCRIPTION:1. Bundesliga Herren\, 8. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-117@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20261128T130000
 DURATION:PT4H
 SUMMARY:🎳 SG Holstein – Spielgemeinschaft Eberswalde 3:0 (5462:5342)
@@ -97,7 +97,7 @@ DESCRIPTION:1. Bundesliga Herren\, 9. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr\
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-124@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20261129T100000
 DURATION:PT4H
 SUMMARY:🎳 Spielgemeinschaft Prignitz – Spielgemeinschaft Eberswalde 2:1 (5472:5406)
@@ -105,7 +105,7 @@ DESCRIPTION:1. Bundesliga Herren\, 10. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-129@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20261212T130000
 DURATION:PT4H
 SUMMARY:🎳 Spielgemeinschaft Eberswalde – SV Blau-Weiß 76 Stavenhagen
@@ -113,7 +113,7 @@ DESCRIPTION:1. Bundesliga Herren\, 11. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-135@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20261213T100000
 DURATION:PT4H
 SUMMARY:🎳 SV Blau-Weiß 76 Stavenhagen – Spielgemeinschaft Eberswalde
@@ -121,7 +121,7 @@ DESCRIPTION:1. Bundesliga Herren\, 12. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-141@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20270109T130000
 DURATION:PT4H
 SUMMARY:🎳 Spielgemeinschaft Eberswalde – SG Holstein
@@ -129,7 +129,7 @@ DESCRIPTION:1. Bundesliga Herren\, 13. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-147@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20270110T100000
 DURATION:PT4H
 SUMMARY:🎳 Spielgemeinschaft Eberswalde – Spielgemeinschaft Prignitz
@@ -137,7 +137,7 @@ DESCRIPTION:1. Bundesliga Herren\, 14. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-155@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20270123T130000
 DURATION:PT4H
 SUMMARY:🎳 SV Binde – Spielgemeinschaft Eberswalde
@@ -145,7 +145,7 @@ DESCRIPTION:1. Bundesliga Herren\, 15. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-162@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20270124T100000
 DURATION:PT4H
 SUMMARY:🎳 KSK Rivalen Hannover – Spielgemeinschaft Eberswalde
@@ -153,7 +153,7 @@ DESCRIPTION:1. Bundesliga Herren\, 16. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-163@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20270206T130000
 DURATION:PT4H
 SUMMARY:🎳 Spielgemeinschaft Eberswalde – SG Union Oberschöneweide I
@@ -161,7 +161,7 @@ DESCRIPTION:1. Bundesliga Herren\, 17. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-169@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20270207T100000
 DURATION:PT4H
 SUMMARY:🎳 Spielgemeinschaft Eberswalde – Hertha BSC Berlin
@@ -169,7 +169,7 @@ DESCRIPTION:1. Bundesliga Herren\, 18. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-177@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20270220T130000
 DURATION:PT4H
 SUMMARY:🎳 Spielgemeinschaft Eberswalde – SV 90 Fehrbellin
@@ -177,7 +177,7 @@ DESCRIPTION:1. Bundesliga Herren\, 19. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-183@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20270221T100000
 DURATION:PT4H
 SUMMARY:🎳 Spielgemeinschaft Eberswalde – SVL Seedorf v. 1919
@@ -185,7 +185,7 @@ DESCRIPTION:1. Bundesliga Herren\, 20. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-191@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20270306T130000
 DURATION:PT4H
 SUMMARY:🎳 SG Sportkegler Kiel I – Spielgemeinschaft Eberswalde
@@ -193,7 +193,7 @@ DESCRIPTION:1. Bundesliga Herren\, 21. Spieltag\nAnwurfzeit: Standard (Sa 13 Uhr
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-2-198@good-wood
-DTSTAMP:20261206T230417Z
+DTSTAMP:20261207T163657Z
 DTSTART;TZID=Europe/Berlin:20270307T100000
 DURATION:PT4H
 SUMMARY:🎳 SG Sportkegler Kiel II – Spielgemeinschaft Eberswalde
