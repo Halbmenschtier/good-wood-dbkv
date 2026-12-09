@@ -210,8 +210,8 @@ const parseSubs = rows => rows.filter(x => x.document).map(x => {
     teams: (F.teams?.arrayValue?.values || []).map(v => v.stringValue), kinds: F.kinds ? (F.kinds.arrayValue?.values || []).map(v => v.stringValue) : null,
     plan: (F.plan?.arrayValue?.values || []).map(v => Object.fromEntries(Object.entries(v.mapValue?.fields || {}).map(([k, x]) => [k, x.stringValue ?? Number(x.integerValue ?? x.doubleValue ?? 0)]))) };
 });
-/** Möchte das Gerät diese Art Mitteilung? Ältere Anmeldungen ohne Auswahl bekommen alles. */
-const wants = (sub, kind) => !sub.kinds || sub.kinds.includes(kind);
+/** Seit App 1.45 sind alle Mitteilungsarten für alle an (nicht abwählbar) – alte Auswahlen auf Geräten zählen nicht mehr. */
+const wants = () => true;
 async function allSubscribers() {
   const r = await fetch(`${fsBase}:runQuery`, { method: 'POST', headers: { Authorization: 'Bearer ' + await auth(), 'Content-Type': 'application/json' },
     body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'pushTokens' }] } }) });
