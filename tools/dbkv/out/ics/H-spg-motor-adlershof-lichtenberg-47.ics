@@ -25,7 +25,7 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:2027-9-311@good-wood
-DTSTAMP:20261209T021703Z
+DTSTAMP:20261209T184040Z
 DTSTART;TZID=Europe/Berlin:20260912T130000
 DURATION:PT4H
 SUMMARY:🎳 MPSV 95 Königs Wusterhausen – SpG Motor Adlershof / Lichtenberg 47 3:0 (5403:5235)
@@ -33,7 +33,7 @@ DESCRIPTION:2. Bundesliga Herren Staffel 3\, 1. Spieltag\nAnwurfzeit: Standard (
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-9-315@good-wood
-DTSTAMP:20261209T021703Z
+DTSTAMP:20261209T184040Z
 DTSTART;TZID=Europe/Berlin:20260913T100000
 DURATION:PT4H
 SUMMARY:🎳 1. KSV Vetschau – SpG Motor Adlershof / Lichtenberg 47 3:0 (5343:4416)
@@ -41,7 +41,7 @@ DESCRIPTION:2. Bundesliga Herren Staffel 3\, 2. Spieltag\nAnwurfzeit: Standard (
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-9-319@good-wood
-DTSTAMP:20261209T021703Z
+DTSTAMP:20261209T184040Z
 DTSTART;TZID=Europe/Berlin:20261010T130000
 DURATION:PT4H
 SUMMARY:🎳 SpG Motor Adlershof / Lichtenberg 47 – SG Union Oberschöneweide III 2:1 (5406:5358)
@@ -49,7 +49,7 @@ DESCRIPTION:2. Bundesliga Herren Staffel 3\, 3. Spieltag\nAnwurfzeit: Standard (
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-9-323@good-wood
-DTSTAMP:20261209T021703Z
+DTSTAMP:20261209T184040Z
 DTSTART;TZID=Europe/Berlin:20261011T100000
 DURATION:PT4H
 SUMMARY:🎳 SpG Motor Adlershof / Lichtenberg 47 – SG Schwarz-Weiß / NKC Berlin II 2:1 (5434:5421)
@@ -57,7 +57,7 @@ DESCRIPTION:2. Bundesliga Herren Staffel 3\, 4. Spieltag\nAnwurfzeit: Standard (
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-9-327@good-wood
-DTSTAMP:20261209T021703Z
+DTSTAMP:20261209T184040Z
 DTSTART;TZID=Europe/Berlin:20261107T130000
 DURATION:PT4H
 SUMMARY:🎳 SpG Motor Adlershof / Lichtenberg 47 – SG Derenburg / Ilsenburg 0:3 (5438:5448)
@@ -65,7 +65,7 @@ DESCRIPTION:2. Bundesliga Herren Staffel 3\, 5. Spieltag\nAnwurfzeit: Standard (
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-9-331@good-wood
-DTSTAMP:20261209T021703Z
+DTSTAMP:20261209T184040Z
 DTSTART;TZID=Europe/Berlin:20261108T100000
 DURATION:PT4H
 SUMMARY:🎳 SpG Motor Adlershof / Lichtenberg 47 – SG Michendorf / Seddin 3:0 (5468:5399)
@@ -73,7 +73,7 @@ DESCRIPTION:2. Bundesliga Herren Staffel 3\, 6. Spieltag\nAnwurfzeit: Standard (
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-9-335@good-wood
-DTSTAMP:20261209T021703Z
+DTSTAMP:20261209T184040Z
 DTSTART;TZID=Europe/Berlin:20261212T130000
 DURATION:PT4H
 SUMMARY:🎳 SG EBT Berlin / Eintracht Berlin – SpG Motor Adlershof / Lichtenberg 47
@@ -81,7 +81,7 @@ DESCRIPTION:2. Bundesliga Herren Staffel 3\, 7. Spieltag\nAnwurfzeit: Standard (
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-9-339@good-wood
-DTSTAMP:20261209T021703Z
+DTSTAMP:20261209T184040Z
 DTSTART;TZID=Europe/Berlin:20261213T100000
 DURATION:PT4H
 SUMMARY:🎳 SpG Motor Adlershof / Lichtenberg 47 – SG EBT Berlin / Eintracht Berlin
@@ -89,7 +89,7 @@ DESCRIPTION:2. Bundesliga Herren Staffel 3\, 8. Spieltag\nAnwurfzeit: Standard (
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-9-343@good-wood
-DTSTAMP:20261209T021703Z
+DTSTAMP:20261209T184040Z
 DTSTART;TZID=Europe/Berlin:20270109T130000
 DURATION:PT4H
 SUMMARY:🎳 SG Derenburg / Ilsenburg – SpG Motor Adlershof / Lichtenberg 47
@@ -97,7 +97,7 @@ DESCRIPTION:2. Bundesliga Herren Staffel 3\, 9. Spieltag\nAnwurfzeit: Standard (
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-9-347@good-wood
-DTSTAMP:20261209T021703Z
+DTSTAMP:20261209T184040Z
 DTSTART;TZID=Europe/Berlin:20270110T100000
 DURATION:PT4H
 SUMMARY:🎳 SG Michendorf / Seddin – SpG Motor Adlershof / Lichtenberg 47
@@ -105,7 +105,7 @@ DESCRIPTION:2. Bundesliga Herren Staffel 3\, 10. Spieltag\nAnwurfzeit: Standard 
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-9-351@good-wood
-DTSTAMP:20261209T021703Z
+DTSTAMP:20261209T184040Z
 DTSTART;TZID=Europe/Berlin:20270206T130000
 DURATION:PT4H
 SUMMARY:🎳 SpG Motor Adlershof / Lichtenberg 47 – MPSV 95 Königs Wusterhausen
@@ -113,7 +113,7 @@ DESCRIPTION:2. Bundesliga Herren Staffel 3\, 11. Spieltag\nAnwurfzeit: Standard 
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-9-355@good-wood
-DTSTAMP:20261209T021703Z
+DTSTAMP:20261209T184040Z
 DTSTART;TZID=Europe/Berlin:20270207T100000
 DURATION:PT4H
 SUMMARY:🎳 SpG Motor Adlershof / Lichtenberg 47 – 1. KSV Vetschau
@@ -121,7 +121,7 @@ DESCRIPTION:2. Bundesliga Herren Staffel 3\, 12. Spieltag\nAnwurfzeit: Standard 
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-9-359@good-wood
-DTSTAMP:20261209T021703Z
+DTSTAMP:20261209T184040Z
 DTSTART;TZID=Europe/Berlin:20270306T130000
 DURATION:PT4H
 SUMMARY:🎳 SG Union Oberschöneweide III – SpG Motor Adlershof / Lichtenberg 47
@@ -129,7 +129,7 @@ DESCRIPTION:2. Bundesliga Herren Staffel 3\, 13. Spieltag\nAnwurfzeit: Standard 
 END:VEVENT
 BEGIN:VEVENT
 UID:2027-9-363@good-wood
-DTSTAMP:20261209T021703Z
+DTSTAMP:20261209T184040Z
 DTSTART;TZID=Europe/Berlin:20270307T100000
 DURATION:PT4H
 SUMMARY:🎳 SG Schwarz-Weiß / NKC Berlin II – SpG Motor Adlershof / Lichtenberg 47
