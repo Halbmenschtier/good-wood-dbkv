@@ -1,0 +1,31 @@
+# Redaktionsplan-Erinnerungen als Push aufs Handy – minutengenau.
+# GitHubs eigener Zeitplan lässt viele Läufe ausfallen. Deshalb stößt cron-job.org (kostenlos) diesen Ablauf
+# alle 5 Minuten an:  POST https://api.github.com/repos/Halbmenschtier/good-wood-dbkv/actions/workflows/push-plan.yml/dispatches
+#   Header: Authorization: Bearer <Fine-grained Token, nur dieses Repo, „Actions: Read and write“>
+#           Accept: application/vnd.github+json
+#   Body:   {"ref":"main"}
+# Der Lauf schickt fällige Punkte sofort und wartet auf Punkte der nächsten 6 Minuten, um sie auf die Minute genau zu senden.
+name: Push-Erinnerungen
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '2,32 * * * *'          # Reserve, falls cron-job.org einmal ausfällt (GitHub lässt hier oft Läufe aus)
+
+concurrency: push-plan
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/dbkv
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fällige Mitteilungen senden
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node tools/dbkv/sync.js --upload --plan --vorlauf 6

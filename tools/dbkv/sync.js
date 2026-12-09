@@ -218,7 +218,11 @@ async function allSubscribers() {
   if (!r.ok) throw new Error('Push-Empfänger lesen: ' + await r.text());
   return parseSubs(await r.json());
 }
-const saveSent = () => upload('push-sent', { keys: [...sent].slice(-3000) });
+/** Gemeldete Schlüssel speichern – vorher mit dem aktuellen Stand zusammenführen (Spieltag- und Plan-Lauf schreiben parallel). */
+const saveSent = async () => {
+  const cur = (await download('push-sent'))?.keys || [];
+  return upload('push-sent', { keys: [...new Set([...cur, ...sent])].slice(-3000) });
+};
 const berlin = (d = new Date()) => ({ date: d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }), hour: Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', hourCycle: 'h23' }).format(d)) });
 const SITE = 'https://good-wood-9e207.web.app';
 
@@ -236,22 +240,30 @@ async function clubPosted(clubId, matchId, type) {
   return (await postedCache.get(k)).includes(type);
 }
 
-/** Redaktionsplan: fällige Punkte (bis 40 Min. alt) an das jeweilige Gerät – außer der Verein hat den Post schon erstellt. */
-async function sendPlan() {
+/** Redaktionsplan: fällige Punkte (bis 40 Min. alt) an das jeweilige Gerät – außer der Verein hat den Post schon erstellt.
+ *  vorlauf (Minuten): Punkte, die in dieser Zeit fällig werden, wartet der Lauf ab und schickt sie auf die Minute genau.
+ *  Angestoßen wird der Lauf alle 5 Minuten von außen (cron-job.org → workflow_dispatch), siehe push-plan.yml. */
+async function sendPlan(vorlauf = 0) {
   try {
-    const now = Date.now(), done = await sentSet();
-    let n = 0;
+    const start = Date.now(), done = await sentSet(), jobs = [];
     for (const sub of await allSubscribers()) {
       if (!sub.token || !wants(sub, 'posten')) continue;
       const dev = sub.name.split('/').pop().slice(0, 12);
       for (const p of sub.plan || []) {
-        if (!p.at || p.at > now || p.at < now - 40 * 60e3) continue;
+        if (!p.at || p.at > start + vorlauf * 60e3 || p.at < start - 40 * 60e3) continue;
         const key = `p-${dev}-${p.key}`;
-        if (done.has(key)) continue;
-        done.add(key);
-        if (p.matchId && await clubPosted(sub.clubId, p.matchId, p.type)) continue;
-        if (await sendPush(sub, { title: p.title, body: p.body || 'Jetzt posten', url: p.url || '#/plan', tag: `plan-${p.key}` })) n++;
+        if (!done.has(key)) jobs.push({ sub, p, key });
       }
+    }
+    jobs.sort((a, b) => a.p.at - b.p.at);
+    let n = 0;
+    for (const { sub, p, key } of jobs) {
+      const wait = p.at - Date.now();
+      if (wait > 0) { await saveSent(); await new Promise(r => setTimeout(r, wait)); }
+      if (done.has(key)) continue;
+      done.add(key);
+      if (p.matchId && await clubPosted(sub.clubId, p.matchId, p.type)) continue;
+      if (await sendPush(sub, { title: p.title, body: p.body || 'Jetzt posten', url: p.url || '#/plan', tag: `plan-${p.key}` })) n++;
     }
     await saveSent();
     log(`Redaktionsplan: ${n} Mitteilung(en) gesendet`);
@@ -419,7 +431,7 @@ async function liveRound(team) {
 
 /* ---------- Ablauf ---------- */
 if (flag('plan')) {
-  sendPlan().then(() => notifyAppUpdate()).catch(e => { console.error(e); process.exit(1); });
+  sendPlan(Number(opt('vorlauf', 0))).then(() => notifyAppUpdate()).catch(e => { console.error(e); process.exit(1); });
 } else if (opt('live')) {
   (async () => {
     const team = opt('live'), minutes = Number(opt('minuten', 0)), takt = Math.max(30, Number(opt('takt', 60)));

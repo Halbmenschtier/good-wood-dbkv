@@ -9,7 +9,7 @@ on:
     - cron: '0 5,17 * * *'          # normaler Abgleich täglich ≈6 und 18 Uhr (alle Ligen, Karriere, direkter Vergleich)
     - cron: '55 10 * * 6'           # Samstag: Spieltag-Modus ab ≈12 Uhr (Winter) / 13 Uhr (Sommer), jede Minute, ca. 6 Stunden
     - cron: '55 7 * * 0'            # Sonntag: Spieltag-Modus ab ≈9 Uhr (Winter) / 10 Uhr (Sommer), jede Minute, ca. 6 Stunden
-    - cron: '2,32 * * * *'          # alle 30 Minuten: fällige Redaktionsplan-Mitteilungen und Update-Mitteilung
+    # Redaktionsplan-Mitteilungen und Update-Mitteilung: eigener Ablauf push-plan.yml
   workflow_dispatch:
     inputs:
       von:
@@ -44,24 +44,6 @@ jobs:
           git config user.email "dbkv-bot@users.noreply.github.com"
           git add tools/dbkv/out/*.json tools/dbkv/out/ics/*.ics
           git diff --cached --quiet || (git commit -m "DBKV-Daten aktualisiert" && git push)
-
-  plan:
-    # Redaktionsplan-Mitteilungen: die App legt die Planpunkte je Gerät ab, hier werden fällige verschickt (schnell, ohne Archiv)
-    if: github.event.schedule == '2,32 * * * *'
-    concurrency: push-plan
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: tools/dbkv
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Fällige Mitteilungen senden
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: node tools/dbkv/sync.js --upload --plan
 
   live:
     # Spieltag: alle Ligen, die heute spielen und noch offene Spiele haben – für alle Vereine, die die App nutzen; jede Minute
