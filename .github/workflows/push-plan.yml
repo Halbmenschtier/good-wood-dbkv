@@ -5,6 +5,8 @@
 #           Accept: application/vnd.github+json
 #   Body:   {"ref":"main"}
 # Der Lauf schickt fällige Punkte sofort und wartet auf Punkte der nächsten 6 Minuten, um sie auf die Minute genau zu senden.
+# Außerdem schaut er 4½ Minuten lang alle 30 Sekunden nach Abruf-Anfragen aus der App („Ergebnisse aktualisieren“, Sammlung
+# dbkvAnfragen) und holt die gewünschte Liga sofort vom DBKV.
 name: Push-Erinnerungen
 
 on:
@@ -28,4 +30,4 @@ jobs:
       - name: Fällige Mitteilungen senden
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: node tools/dbkv/sync.js --upload --plan --vorlauf 6
+        run: node tools/dbkv/sync.js --upload --plan --vorlauf 6 --anfragen 270

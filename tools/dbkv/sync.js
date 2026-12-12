@@ -6,6 +6,8 @@
  *   node tools/dbkv/sync.js --von 2012      zusätzlich alle früheren Saisons (für „BL-Spiele gesamt“)
  *   node tools/dbkv/sync.js --upload --live "Eberswalde" [--minuten 300 --takt 60]
  *        Spieltag-Modus: nur die Ligen dieser Mannschaft, nur der neueste Spieltag, in einer Schleife jede Minute
+ *   node tools/dbkv/sync.js --upload --plan --vorlauf 6 --anfragen 270
+ *        Redaktionsplan-Mitteilungen senden und 270 Sekunden lang Abruf-Anfragen aus der App (Knopf) abarbeiten
  *
  * Hochladen braucht einen Firebase-Dienstkonto-Schlüssel: Umgebungsvariable FIREBASE_SERVICE_ACCOUNT (JSON-Inhalt)
  * oder GOOGLE_APPLICATION_CREDENTIALS (Pfad zur JSON-Datei). Ohne Pakete – läuft mit Node ≥ 18. */
@@ -383,6 +385,15 @@ async function liveRound(team) {
   for (const info of ligen) {
     const file = `${cur.jahr}-${info.liga}.json`, prev = read(file);
     try {
+      const data = await refreshLiga(cur, info, prev, today);
+      write(file, data);
+      if (flag('upload')) { await upload(`${cur.jahr}-${info.liga}`, data); await notifyResults(prev, data); await notifyLive(data); }
+    } catch (e) { console.error(`  ! ${info.name}: ${e.message}`); }
+  }
+}
+
+/** Eine Liga schnell nachziehen: Ergebnisse der letzten Spieltage, Spielberichte, Liveticker (wenige Anfragen). */
+async function refreshLiga(cur, info, prev, today) {
       let data;
       if (!prev) data = await dbkv.ligaSaison(cur.jahr, info, { log: () => {} });
       else {
@@ -423,15 +434,49 @@ async function liveRound(team) {
         for (const g of data.games) if (g.live && g.res?.holz) delete g.live;   // Endstand da → Live-Werte weg
         data.updatedAt = new Date().toISOString();
       }
-      write(file, data);
-      if (flag('upload')) { await upload(`${cur.jahr}-${info.liga}`, data); await notifyResults(prev, data); await notifyLive(data); }
-    } catch (e) { console.error(`  ! ${info.name}: ${e.message}`); }
-  }
+      return data;
+}
+
+/* ---------- Abruf auf Knopfdruck: die App legt dbkvAnfragen/{liga} an, der Plan-Lauf (alle 5 Min.) arbeitet sie ab ----------
+ * Während des Laufs wird alle 30 Sekunden nachgeschaut; erledigte Anfragen werden gelöscht (daran erkennt die App „fertig“). */
+async function serveRequests(seconds) {
+  const end = Date.now() + seconds * 1000;
+  let cur = null, n = 0;
+  do {
+    const t0 = Date.now();
+    try {
+      const r = await fetch(`${fsBase}/dbkvAnfragen?pageSize=20`, { headers: { Authorization: 'Bearer ' + await auth() } });
+      if (!r.ok) throw new Error('Anfragen lesen: ' + (await r.text()).slice(0, 200));
+      for (const d of (await r.json()).documents || []) {
+        const liga = d.fields?.liga?.stringValue || d.name.split('/').pop();
+        const at = Date.parse(d.fields?.at?.timestampValue || 0);
+        try {
+          if (Date.now() - at < 20 * 60e3) {
+            cur = cur && Date.now() - cur.t < 10 * 60e3 ? cur : { t: Date.now(), ov: await dbkv.overview() };
+            const info = cur.ov.ligen.find(l => String(l.liga) === String(liga));
+            if (info) {
+              const id = `${cur.ov.jahr}-${info.liga}`, prev = (await download(id)) || read(id + '.json');
+              const data = await refreshLiga(cur.ov, info, prev, berlin().date);
+              write(id + '.json', data);
+              await upload(id, data); await notifyResults(prev, data); await notifyLive(data);
+              log(`Anfrage: ${info.name} abgerufen`); n++;
+            } else log(`Anfrage: Liga ${liga} gibt es in der aktuellen Saison nicht`);
+          }
+        } catch (e) { console.error(`  ! Anfrage ${liga}: ${e.message}`); }
+        await fetch(`https://firestore.googleapis.com/v1/${d.name}`, { method: 'DELETE', headers: { Authorization: 'Bearer ' + await auth() } }).catch(() => {});
+      }
+    } catch (e) { console.error('  ! ' + e.message); }
+    const wait = 30e3 - (Date.now() - t0);
+    if (Date.now() + wait >= end) break;
+    if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  } while (Date.now() < end);
+  if (n) log(`Anfragen: ${n} Liga(en) auf Knopfdruck abgerufen`);
 }
 
 /* ---------- Ablauf ---------- */
 if (flag('plan')) {
-  sendPlan(Number(opt('vorlauf', 0))).then(() => notifyAppUpdate()).catch(e => { console.error(e); process.exit(1); });
+  Promise.all([sendPlan(Number(opt('vorlauf', 0))), opt('anfragen') && flag('upload') ? serveRequests(Number(opt('anfragen'))) : null])
+    .then(() => notifyAppUpdate()).catch(e => { console.error(e); process.exit(1); });
 } else if (opt('live')) {
   (async () => {
     const team = opt('live'), minutes = Number(opt('minuten', 0)), takt = Math.max(30, Number(opt('takt', 60)));
