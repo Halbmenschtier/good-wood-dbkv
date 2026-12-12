@@ -1,0 +1,30 @@
+# Spieltag-Modus: holt an Spieltagen jede Minute die Live-Ergebnisse aller Ligen, die heute spielen (ca. 6 Stunden).
+# GitHubs eigener Zeitplan startet oft Stunden zu spät oder gar nicht. Deshalb stößt cron-job.org (kostenlos) diesen Ablauf an,
+# Zeitzone Europe/Berlin:  Samstag 11:55 und Sonntag 8:55
+#   POST https://api.github.com/repos/Halbmenschtier/good-wood-dbkv/actions/workflows/dbkv-live.yml/dispatches
+#   Header: Authorization: Bearer <derselbe Token wie für push-plan.yml>
+#           Accept: application/vnd.github+json
+#   Body:   {"ref":"main"}
+name: DBKV-Spieltag
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: dbkv-live
+  cancel-in-progress: false
+
+jobs:
+  live:
+    # alle Ligen, die heute spielen und noch offene Spiele haben – für alle Vereine, die die App nutzen; jede Minute
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Spieltag-Modus
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node tools/dbkv/sync.js --upload --live alle --minuten 350 --takt 60
