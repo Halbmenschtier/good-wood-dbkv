@@ -395,7 +395,7 @@ async function liveRound(team, { fromCloud = false } = {}) {
     const todays = (prev?.games || []).filter(g => g.date === today);
     return todays.length && todays.some(g => !g.players);
   });
-  if (!ligen.length) { log(all ? 'Live: heute keine offenen Spiele' : `Live: keine Liga mit „${team}“ gefunden`); return; }
+  if (!ligen.length) { log(all ? 'Live: heute keine offenen Spiele' : `Live: keine Liga mit „${team}“ gefunden`); return 0; }
   log(`Live: ${ligen.map(l => l.name).join(', ')}`);
   for (const info of ligen) {
     const file = `${cur.jahr}-${info.liga}.json`;
@@ -407,6 +407,7 @@ async function liveRound(team, { fromCloud = false } = {}) {
       if (flag('upload')) { await upload(`${cur.jahr}-${info.liga}`, data); await notifyResults(prev, data); await notifyLive(data); }
     } catch (e) { console.error(`  ! ${info.name}: ${e.message}`); }
   }
+  return ligen.length;
 }
 
 /* ---------- Lebenszeichen des Spieltag-Modus (dbkvStatus/live) ----------
@@ -543,10 +544,12 @@ if (flag('plan')) {
     let reminded = false;
     do {
       const t0 = Date.now();
-      try { await liveRound(team); log(`${new Date().toLocaleTimeString('de-DE')} Live-Abgleich fertig`); } catch (e) { console.error(e.message); }
+      let open = -1;   // -1 = Runde fehlgeschlagen → weitermachen
+      try { open = await liveRound(team); log(`${new Date().toLocaleTimeString('de-DE')} Live-Abgleich fertig`); } catch (e) { console.error(e.message); }
       if (flag('upload')) await heartbeat();
       if (!reminded) { reminded = true; await notifyAppUpdate(); }
       if (!minutes) break;
+      if (open === 0) { log('Live: alle heutigen Spiele komplett (oder heute keine) – Spieltag-Modus beendet'); break; }
       const wait = takt * 1000 - (Date.now() - t0);
       if (wait > 0) await new Promise(r => setTimeout(r, wait));
     } while (Date.now() < end);
