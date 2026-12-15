@@ -20,7 +20,7 @@ async function get(rel, { binary = false, cache = false } = {}) {
   for (let i = 0; i < 3; i++) {
     try {
       await sleep(delay);
-      const res = await fetch(BASE + rel, { headers: { 'User-Agent': UA } });
+      const res = await fetch(BASE + rel, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });   // hängende Verbindung nicht ewig abwarten
       if (!res.ok) throw new Error(`HTTP ${res.status} ${rel}`);
       const buf = Buffer.from(await res.arrayBuffer());
       if (file) { fs.mkdirSync(cacheDir, { recursive: true }); fs.writeFileSync(file, buf); }

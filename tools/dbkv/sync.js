@@ -134,14 +134,16 @@ function writeIcs(index) {
 }
 
 /* ---------- Firestore (REST, Dienstkonto) ---------- */
-let token = null;
+let token = null, tokenUntil = 0;
 function serviceAccount() {
   if (process.env.FIREBASE_SERVICE_ACCOUNT) return JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
   if (process.env.GOOGLE_APPLICATION_CREDENTIALS) return JSON.parse(fs.readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS, 'utf8'));
   throw new Error('Kein Dienstkonto: FIREBASE_SERVICE_ACCOUNT oder GOOGLE_APPLICATION_CREDENTIALS setzen.');
 }
+/* Google-Zugang gilt 60 Minuten. Der Spieltag-Modus läuft bis zu 6 Stunden → nach 50 Minuten neu anmelden
+ * (vorher lief er nach einer Stunde nur noch in „401 ACCESS_TOKEN_EXPIRED“, Ergebnisse kamen nicht mehr an). */
 async function auth() {
-  if (token) return token;
+  if (token && Date.now() < tokenUntil) return token;
   const sa = serviceAccount();
   const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
@@ -152,7 +154,9 @@ async function auth() {
     body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${unsigned}.${sig}` }),
   });
   if (!res.ok) throw new Error('Anmeldung bei Google fehlgeschlagen: ' + await res.text());
-  token = (await res.json()).access_token;
+  const j = await res.json();
+  token = j.access_token;
+  tokenUntil = Date.now() + Math.min(50 * 60e3, ((j.expires_in || 3600) - 300) * 1000);
   return token;
 }
 const docUrl = id => `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/${DATABASE}/documents/dbkv/${encodeURIComponent(id)}`;
@@ -170,15 +174,26 @@ async function upload(id, obj) {
   const json = JSON.stringify(obj);
   if (json.length > 1_000_000) throw new Error(`${id} ist zu groß für ein Firestore-Dokument (${json.length} Zeichen)`);
   const hash = crypto.createHash('sha1').update(JSON.stringify(stable)).digest('hex');
-  const h = { Authorization: 'Bearer ' + await auth() };
-  const cur = await fetch(docUrl(id) + '?mask.fieldPaths=hash', { headers: h });
-  if (cur.ok && (await cur.json()).fields?.hash?.stringValue === hash) { log(`  = ${id} unverändert`); return; }
-  const res = await fetch(docUrl(id), {
-    method: 'PATCH', headers: { ...h, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ fields: { json: { stringValue: json }, hash: { stringValue: hash }, updatedAt: { timestampValue: new Date().toISOString() } } }),
-  });
-  if (!res.ok) throw new Error(`Hochladen ${id} fehlgeschlagen: ${await res.text()}`);
-  log(`  ↑ ${id} hochgeladen (${Math.round(json.length / 1024)} KB)`);
+  // bis zu 3 Versuche: abgelaufener Zugang (401) → neu anmelden; Netz-/Serverfehler → kurz warten
+  for (let i = 0; ; i++) {
+    try {
+      const h = { Authorization: 'Bearer ' + await auth() };
+      const cur = await fetch(docUrl(id) + '?mask.fieldPaths=hash', { headers: h, signal: AbortSignal.timeout(30000) });
+      if (cur.status === 401) { token = null; throw new Error('Zugang abgelaufen'); }
+      if (cur.ok && (await cur.json()).fields?.hash?.stringValue === hash) { log(`  = ${id} unverändert`); return; }
+      const res = await fetch(docUrl(id), {
+        method: 'PATCH', headers: { ...h, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(60000),
+        body: JSON.stringify({ fields: { json: { stringValue: json }, hash: { stringValue: hash }, updatedAt: { timestampValue: new Date().toISOString() } } }),
+      });
+      if (res.status === 401) token = null;
+      if (!res.ok) throw new Error(`Hochladen ${id} fehlgeschlagen: ${(await res.text()).slice(0, 300)}`);
+      log(`  ↑ ${id} hochgeladen (${Math.round(json.length / 1024)} KB)`);
+      return;
+    } catch (e) {
+      if (i >= 2) throw e;
+      await new Promise(r => setTimeout(r, 3000 * (i + 1)));
+    }
+  }
 }
 
 /* ---------- Push: „Ergebnis ist da“ an alle Geräte, die eine der beiden Mannschaften verfolgen ----------
@@ -367,7 +382,7 @@ async function notifyResults(prev, data) {
 }
 
 /* ---------- Spieltag-Modus: nur die eigenen Ligen, nur der neueste Spieltag (wenige Anfragen je Durchlauf) ---------- */
-async function liveRound(team) {
+async function liveRound(team, { fromCloud = false } = {}) {
   const cur = await dbkv.overview();
   const idx = read('index.json');
   // „alle“: jede Liga, die heute spielt und deren heutige Spiele noch nicht komplett (mit Spielbericht) vorliegen.
@@ -383,13 +398,56 @@ async function liveRound(team) {
   if (!ligen.length) { log(all ? 'Live: heute keine offenen Spiele' : `Live: keine Liga mit „${team}“ gefunden`); return; }
   log(`Live: ${ligen.map(l => l.name).join(', ')}`);
   for (const info of ligen) {
-    const file = `${cur.jahr}-${info.liga}.json`, prev = read(file);
+    const file = `${cur.jahr}-${info.liga}.json`;
+    // Reserve-Lauf (Plan-Ablauf): lokale Dateien sind dort bis zu 12 Std. alt → neuesten Stand aus Firestore nehmen
+    const prev = (fromCloud && flag('upload') && await download(`${cur.jahr}-${info.liga}`)) || read(file);
     try {
       const data = await refreshLiga(cur, info, prev, today);
       write(file, data);
       if (flag('upload')) { await upload(`${cur.jahr}-${info.liga}`, data); await notifyResults(prev, data); await notifyLive(data); }
     } catch (e) { console.error(`  ! ${info.name}: ${e.message}`); }
   }
+}
+
+/* ---------- Lebenszeichen des Spieltag-Modus (dbkvStatus/live) ----------
+ * Der Spieltag-Ablauf meldet nach jeder Runde „ich laufe“. Fehlt das länger als 3 Minuten (cron-job.org hat nicht angestoßen,
+ * Lauf abgebrochen …), übernimmt der Plan-Ablauf (alle 5 Min.) die Live-Runden selbst. */
+const statusUrl = `${fsBase}/dbkvStatus/live`;
+async function heartbeat() {
+  try {
+    await fetch(statusUrl, { method: 'PATCH', headers: { Authorization: 'Bearer ' + await auth(), 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20000),
+      body: JSON.stringify({ fields: { at: { timestampValue: new Date().toISOString() } } }) });
+  } catch { /* egal */ }
+}
+async function liveAlive() {
+  try {
+    const r = await fetch(statusUrl, { headers: { Authorization: 'Bearer ' + await auth() }, signal: AbortSignal.timeout(20000) });
+    if (!r.ok) return false;
+    return Date.now() - Date.parse((await r.json()).fields?.at?.timestampValue || 0) < 3 * 60e3;
+  } catch { return false; }
+}
+/** Gibt es heute (laut lokalem Spielplan) Spiele ohne Spielbericht? – ohne Anfrage beim DBKV. */
+function openGamesToday() {
+  const idx = read('index.json'), today = berlin().date;
+  return (idx?.ligen || []).some(l => (read(`${idx.current}-${l.liga}.json`)?.games || []).some(g => g.date === today && !g.players));
+}
+/** Reserve im Plan-Ablauf: jede Minute eine Live-Runde, solange der Spieltag-Ablauf kein Lebenszeichen gibt. */
+async function liveReserve(seconds) {
+  const { hour } = berlin();
+  if (hour < 9 || hour >= 23 || !openGamesToday()) return;
+  const end = Date.now() + seconds * 1000;
+  let n = 0;
+  while (Date.now() < end - 20e3) {
+    const t0 = Date.now();
+    if (!(await liveAlive())) {
+      if (!n) log('Spieltag-Ablauf ohne Lebenszeichen → Plan-Ablauf übernimmt die Live-Runden');
+      try { await liveRound('alle', { fromCloud: true }); n++; } catch (e) { console.error('  ! Reserve: ' + e.message); }
+    }
+    const wait = 60e3 - (Date.now() - t0);
+    if (Date.now() + wait >= end) break;
+    if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  }
+  if (n) log(`Reserve: ${n} Live-Runde(n)`);
 }
 
 /** Eine Liga schnell nachziehen: Ergebnisse der letzten Spieltage, Spielberichte, Liveticker (wenige Anfragen). */
@@ -475,7 +533,8 @@ async function serveRequests(seconds) {
 
 /* ---------- Ablauf ---------- */
 if (flag('plan')) {
-  Promise.all([sendPlan(Number(opt('vorlauf', 0))), opt('anfragen') && flag('upload') ? serveRequests(Number(opt('anfragen'))) : null])
+  Promise.all([sendPlan(Number(opt('vorlauf', 0))), opt('anfragen') && flag('upload') ? serveRequests(Number(opt('anfragen'))) : null,
+    opt('anfragen') && flag('upload') ? liveReserve(Number(opt('anfragen'))) : null])
     .then(() => notifyAppUpdate()).catch(e => { console.error(e); process.exit(1); });
 } else if (opt('live')) {
   (async () => {
@@ -485,6 +544,7 @@ if (flag('plan')) {
     do {
       const t0 = Date.now();
       try { await liveRound(team); log(`${new Date().toLocaleTimeString('de-DE')} Live-Abgleich fertig`); } catch (e) { console.error(e.message); }
+      if (flag('upload')) await heartbeat();
       if (!reminded) { reminded = true; await notifyAppUpdate(); }
       if (!minutes) break;
       const wait = takt * 1000 - (Date.now() - t0);
